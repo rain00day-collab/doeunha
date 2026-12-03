@@ -250,7 +250,7 @@
 .oc-star-overlay.is-on { opacity: 1; }
 .oc-star-overlay img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-/* □(메뉴) 눈에 띄게: □ 위에 바탕과 같은 색(#fafafa) 조각을 깔고 천천히 짙어졌다 옅어졌다 → □가 부드럽게 깜빡임.
+/* □(메뉴) 눈에 띄게: □ 위에 바탕과 같은 색(#fafafa) 조각을 깔고 짙어졌다 옅어졌다 → □가 부드럽게 사라졌다 나타남.
    (□ 위치: 카드 이미지 기준 가로 63.8~65.4%, 세로 16.6~18.2%) □를 한 번 누르면 새로고침 전까지 꺼짐 (JS) */
 .oc-menu-hint {
   position: absolute;
@@ -260,10 +260,10 @@
   pointer-events: none;
   z-index: 6;
   opacity: 0;
-  transition: opacity 0.8s ease-in-out;
+  transition: opacity 0.65s ease-in-out;
   will-change: opacity;
 }
-.oc-menu-hint.is-dim { opacity: 0.85; }
+.oc-menu-hint.is-dim { opacity: 1; }
 .oc-menu-hint.is-done { opacity: 0; transition-duration: 0.3s; }
 
 /* 메뉴 패널 — 왼쪽 끝 = □ 아이콘 왼쪽 끝(카드 이미지 기준 63.84%). 회색 칸 글(오른쪽 끝 64%)을 안 덮음 */
@@ -988,12 +988,12 @@ When everything comes crashing down</span>
     wrap.classList.toggle('is-menu-open');
   });
 
-  // □ 깜빡임: 팝업이 열려 있을 때만 0.8초마다 짙어졌다 옅어졌다. □를 한 번 누르면 새로고침 전까지 완전히 끔
+  // □ 깜빡임: 팝업이 열려 있을 때만 0.65초마다 짙어졌다 옅어졌다. □를 한 번 누르면 새로고침 전까지 완전히 끔
   var menuHint = wrap.querySelector('.oc-menu-hint');
   if (menuHint) {
     var hintTimer = setInterval(function() {
       if (modalOpen) menuHint.classList.toggle('is-dim');
-    }, 800);
+    }, 650);
     menuBtn.addEventListener('click', function stopHint() {
       menuBtn.removeEventListener('click', stopHint);
       clearInterval(hintTimer);
