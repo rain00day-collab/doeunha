@@ -260,7 +260,7 @@
   pointer-events: none;
   z-index: 6;
   opacity: 0;
-  transition: opacity 0.65s ease-in-out;
+  transition: opacity 0.55s ease-in-out;
   will-change: opacity;
 }
 .oc-menu-hint.is-dim { opacity: 1; }
@@ -988,15 +988,20 @@ When everything comes crashing down</span>
     wrap.classList.toggle('is-menu-open');
   });
 
-  // □ 깜빡임: 팝업이 열려 있을 때만 0.65초마다 짙어졌다 옅어졌다. □를 한 번 누르면 새로고침 전까지 완전히 끔
+  // □ 깜빡임: 팝업이 열려 있을 때만 0.55초에 걸쳐 사라졌다 나타남.
+  // 사라진 뒤엔 바로 돌아오고, 선명해진 뒤엔 0.3초 더 머무름 (선명한 시간이 하얀 시간보다 길게, 한 바퀴 1.4초)
+  // □를 한 번 누르면 새로고침 전까지 완전히 끔
   var menuHint = wrap.querySelector('.oc-menu-hint');
   if (menuHint) {
-    var hintTimer = setInterval(function() {
+    var hintTimer = null;
+    (function hintStep() {
+      var wasDim = menuHint.classList.contains('is-dim');
       if (modalOpen) menuHint.classList.toggle('is-dim');
-    }, 650);
+      hintTimer = setTimeout(hintStep, wasDim ? 550 + 300 : 550);
+    })();
     menuBtn.addEventListener('click', function stopHint() {
       menuBtn.removeEventListener('click', stopHint);
-      clearInterval(hintTimer);
+      clearTimeout(hintTimer);
       menuHint.classList.remove('is-dim');
       menuHint.classList.add('is-done');
       setTimeout(function() { menuHint.style.display = 'none'; }, 350);
