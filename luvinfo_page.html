@@ -250,6 +250,22 @@
 .oc-star-overlay.is-on { opacity: 1; }
 .oc-star-overlay img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
+/* □(메뉴) 눈에 띄게: □ 위에 바탕과 같은 색(#fafafa) 조각을 깔고 천천히 짙어졌다 옅어졌다 → □가 부드럽게 깜빡임.
+   (□ 위치: 카드 이미지 기준 가로 63.8~65.4%, 세로 16.6~18.2%) □를 한 번 누르면 새로고침 전까지 꺼짐 (JS) */
+.oc-menu-hint {
+  position: absolute;
+  top: 16.1%; left: 63.3%;
+  width: 2.55%; height: 2.6%;
+  background: #fafafa;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  will-change: opacity;
+}
+.oc-menu-hint.is-dim { opacity: 0.85; }
+.oc-menu-hint.is-done { opacity: 0; transition-duration: 0.3s; }
+
 /* 메뉴 패널 — 왼쪽 끝 = □ 아이콘 왼쪽 끝(카드 이미지 기준 63.84%). 회색 칸 글(오른쪽 끝 64%)을 안 덮음 */
 .oc-menu-panel {
   position: absolute;
@@ -633,6 +649,9 @@ When everything comes crashing down</span>
         <img src="https://i.imgur.com/LhtYehf.png" alt="">
       </div>
 
+      <!-- □ 깜빡임 (한 번 누르면 꺼짐) -->
+      <div class="oc-menu-hint" aria-hidden="true"></div>
+
       <!-- 페이지 탭 (ㅡㅡ 2개) -->
       <div class="oc-pick-tabs">
         <button class="oc-pick-tab is-on" type="button" data-tab="0" aria-label="재킷"></button>
@@ -647,7 +666,7 @@ When everything comes crashing down</span>
           <p>arch - 윈터<br>bluefairy - 빠삐코<br><span style="color:#727272">투메인 (한 쪽 서브 X) 같은 배려 필요하며, 저도 n페어 배려합니다.</span></p>
         </div>
         <div class="oc-panel" data-panel="list">
-          <p>kit - 서미르<br>atmt - 에단<br>atlas - 네모<br>P.ro - 킬리언<br>hearts - 한야<br>accord - 6, 4<br>calltaku - 재하<br>kokori - 서이현<br>bluefairy - 직살<br>dear my - 하인츠<br>meon_meo - 에단<br>zzazang - 디트리히<br>sizz - 우재경, 류이든<br>aftermess - 4, Oz, 7<br>odetowinter - 조한결<br>prism - 네벨, 글레이브<br>Love_S2 - 레나토, 세트<br>bbungegg - 비반 피어스<br>メン地下 - 시노노메 유우<br>frontline - 로언, 에드리언<br>@ - 마츠오 유타, 세르게이<br>bastion - 스파이크, 오닉스<br>fearless - 메이트, 지젤, 코튼<br>ashpole - 헬렐, 에사오, 비르투<br>ohnyu - 서유준, 고유빈, 차재현<br>誕生日ケーキ - 이노우에 소우마<br>seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 디비언트, 곽두철, 카니발, 어비스, 이브, 스펙터<br/>arch - 에덴, 코드, 이카로스, 바이브, 샤드, 헬리오스, 휴고, 신드롬, Dr. 밴스, 블루</p>
+          <p>kit - 서미르<br>神世界 - 진<br>atmt - 에단<br>atlas - 네모<br>P.ro - 킬리언<br>sizz - 류이든<br>accord - 6, 4<br>calltaku - 재하<br>kokori - 서이현<br>bluefairy - 직살<br>dear my - 하인츠<br>meon_meo - 에단<br>sugar - 사카이 리츠<br>zzazang - 디트리히<br>hearts - 한야, 에이트<br>aftermess - 4, Oz, 7<br>odetowinter - 조한결<br>prism - 네벨, 글레이브<br>Love_S2 - 레나토, 세트<br>bbungegg - 비반 피어스<br>メン地下 - 시노노메 유우<br>frontline - 로언, 에드리언<br>@ - 마츠오 유타, 세르게이<br>bastion - 스파이크, 오닉스<br>fearless - 메이트, 지젤, 코튼<br>ashpole - 헬렐, 에사오, 비르투<br>ohnyu - 서유준, 고유빈, 차재현<br>誕生日ケーキ - 이노우에 소우마<br>seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 디비언트, 곽두철, 카니발, 어비스, 이브, 스펙터, 버스데이<br/>arch - 에덴, 코드, 이카로스, 바이브, 샤드, 헬리오스, 휴고, 신드롬, Dr. 밴스, 블루, 리암</p>
         </div>
         <div class="oc-panel" data-panel="prompt">
           <div class="oc-char-select">
@@ -968,6 +987,21 @@ When everything comes crashing down</span>
     e.stopPropagation();
     wrap.classList.toggle('is-menu-open');
   });
+
+  // □ 깜빡임: 팝업이 열려 있을 때만 1초마다 짙어졌다 옅어졌다. □를 한 번 누르면 새로고침 전까지 완전히 끔
+  var menuHint = wrap.querySelector('.oc-menu-hint');
+  if (menuHint) {
+    var hintTimer = setInterval(function() {
+      if (modalOpen) menuHint.classList.toggle('is-dim');
+    }, 1000);
+    menuBtn.addEventListener('click', function stopHint() {
+      menuBtn.removeEventListener('click', stopHint);
+      clearInterval(hintTimer);
+      menuHint.classList.remove('is-dim');
+      menuHint.classList.add('is-done');
+      setTimeout(function() { menuHint.style.display = 'none'; }, 350);
+    });
+  }
 
   // 바깥 클릭 처리 (한 번만 바인딩, 배너→모달 순서로 체크)
   function handleOutsideClick(e) {
