@@ -260,7 +260,7 @@
   pointer-events: none;
   z-index: 6;
   opacity: 0;
-  transition: opacity 1s ease-in-out;
+  transition: opacity 0.8s ease-in-out;
   will-change: opacity;
 }
 .oc-menu-hint.is-dim { opacity: 0.85; }
@@ -988,12 +988,12 @@ When everything comes crashing down</span>
     wrap.classList.toggle('is-menu-open');
   });
 
-  // □ 깜빡임: 팝업이 열려 있을 때만 1초마다 짙어졌다 옅어졌다. □를 한 번 누르면 새로고침 전까지 완전히 끔
+  // □ 깜빡임: 팝업이 열려 있을 때만 0.8초마다 짙어졌다 옅어졌다. □를 한 번 누르면 새로고침 전까지 완전히 끔
   var menuHint = wrap.querySelector('.oc-menu-hint');
   if (menuHint) {
     var hintTimer = setInterval(function() {
       if (modalOpen) menuHint.classList.toggle('is-dim');
-    }, 1000);
+    }, 800);
     menuBtn.addEventListener('click', function stopHint() {
       menuBtn.removeEventListener('click', stopHint);
       clearInterval(hintTimer);
