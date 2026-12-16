@@ -316,6 +316,8 @@
   will-change: opacity;
 }
 .oc-menu-item .oc-caret.is-off { opacity: 0; }
+/* 아무것도 안 쳤을 때만 커서 옆에 뜨는 안내 (copy와 같은 회색) */
+.oc-menu-item .oc-pw-hint { color: #727272; margin-left: 1px; white-space: nowrap; }
 /* 숫자를 받는 입력칸은 안 보이게 숨김. 16px = 아이폰이 입력할 때 화면 확대 안 함 */
 .oc-pw-input {
   position: absolute;
@@ -1111,7 +1113,8 @@ seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 디비언트, 곽두철
   var PROMPT_PW = '0531';   // 비밀번호 (바꾸려면 여기, 4자리)
   var promptItem = wrap.querySelector('.oc-menu-item[data-page="prompt"]');
   var pwInput = wrap.querySelector('.oc-pw-input');
-  var promptUnlocked = false, pwTyping = false, pwBlink = null, pwWrong = null, pwDigits = null, pwCaret = null;
+  var PROMPT_HINT = 'birth ****';   // 아무것도 안 쳤을 때 커서 옆 안내 (한 글자라도 치면 사라짐)
+  var promptUnlocked = false, pwTyping = false, pwBlink = null, pwWrong = null, pwDigits = null, pwCaret = null, pwHint = null;
   function pwRestartBlink() {
     clearInterval(pwBlink);
     pwCaret.classList.remove('is-off');
@@ -1131,6 +1134,10 @@ seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 디비언트, 곽두철
       pwCaret.textContent = '|';
       promptItem.appendChild(pwDigits);
       promptItem.appendChild(pwCaret);
+      pwHint = document.createElement('span');
+      pwHint.className = 'oc-pw-hint';
+      pwHint.textContent = PROMPT_HINT;
+      promptItem.appendChild(pwHint);
       pwRestartBlink();
     }
     try { pwInput.focus({ preventScroll: true }); } catch (err) { pwInput.focus(); }
@@ -1151,6 +1158,7 @@ seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 디비언트, 곽두철
       var v = pwInput.value.replace(/\D/g, '').slice(0, PROMPT_PW.length);
       if (v !== pwInput.value) pwInput.value = v;
       pwDigits.textContent = v;
+      pwHint.style.display = v ? 'none' : '';
       pwRestartBlink();
       clearTimeout(pwWrong);
       if (v === PROMPT_PW) {
@@ -1163,6 +1171,7 @@ seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 디비언트, 곽두철
         pwWrong = setTimeout(function() {
           pwInput.value = '';
           pwDigits.textContent = '';
+          pwHint.style.display = '';
           pwRestartBlink();
         }, 400);
       }
