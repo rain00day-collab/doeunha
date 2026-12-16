@@ -377,13 +377,20 @@
 .oc-panel p:last-child { margin-bottom: 0; }
 
 /* Prompt */
+/* 캐릭터 버튼: 칸 맞춤(표처럼) — 두 번째 줄(hydro·yeoneun·happy·roeun·erebos)이 세로로 딱 맞게.
+   줄 간격 6px · 버튼 사이 10px은 그대로 */
 .oc-char-select {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  column-gap: 10px;
+  row-gap: 6px;
+  justify-items: start;
   margin-bottom: 14px;
 }
-.oc-char-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.oc-char-row { display: contents; }
+.oc-char-row > :nth-child(1) { grid-column: 1; }   /* 줄마다 첫 번째는 1칸, 두 번째는 2칸, copy는 3칸 → 줄이 안 섞임 */
+.oc-char-row > :nth-child(2) { grid-column: 2; }
+.oc-char-row > :nth-child(3) { grid-column: 3; }
 .oc-char {
   font-family: inherit;
   font-size: clamp(6.5px, 0.55vw, 8px);
