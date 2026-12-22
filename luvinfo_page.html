@@ -391,6 +391,8 @@
 .oc-char-row > :nth-child(1) { grid-column: 1; }   /* 줄마다 첫 번째는 1칸, 두 번째는 2칸, copy는 3칸 → 줄이 안 섞임 */
 .oc-char-row > :nth-child(2) { grid-column: 2; }
 .oc-char-row > :nth-child(3) { grid-column: 3; }
+/* copy는 칸 맞춤 대신 happy 바로 뒤에 같은 10px 간격으로 붙임 (yeoneun 길이만큼 벌어지지 않게) */
+.oc-char-pair { display: inline-flex; gap: 10px; }
 .oc-char {
   font-family: inherit;
   font-size: clamp(6.5px, 0.55vw, 8px);
@@ -734,8 +736,7 @@ seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 곽두철, 카니발, �
             </div>
             <div class="oc-char-row">
               <button class="oc-char" type="button" data-char="papico">papico</button>
-              <button class="oc-char" type="button" data-char="happy1">happy</button>
-              <button class="oc-copy" type="button">copy</button>
+              <span class="oc-char-pair"><button class="oc-char" type="button" data-char="happy1">happy</button><button class="oc-copy" type="button">copy</button></span>
             </div>
           </div>
           <div class="oc-pr is-shown" data-pr="eunha">
