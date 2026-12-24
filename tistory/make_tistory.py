@@ -3,7 +3,8 @@
 두 파일은 거의 같다. 다른 곳은 세 군데뿐:
   1. 겉 틀: 티스토리 스킨에 필요한 <html>/<head>/<body>/<s_t3>와 티스토리 전용 CSS (아래 HEAD/FOOT)
   2. 배너 칸: 인포 홈이 채워주던 빈 자리(data-li-slot) 대신 tistory/banners.html의 배너 목록
-  3. 배너 패널 회색 프사: 누르면 새 탭에 내 배너 이미지(MY_BANNER)만 뜨고, 옆에 작은 회색 "My Banner ←←←" 글씨
+  3. 배너 패널 회색 프사: 누르면 새 탭에 내 배너 이미지(MY_BANNER)가 열리고, 옆에 작은 회색 "My Banner ←←←" 글씨
+     (rel="noreferrer" = 어느 사이트에서 왔는지 안 알림 → imgur가 광고 페이지로 안 보내고 이미지만 보여줌)
 인포용을 고친 뒤 이 스크립트를 다시 돌리면 티스토리용에도 그대로 반영된다.
 """
 import pathlib
@@ -50,41 +51,6 @@ html .oc-banner-user { position: relative; }
 
 FOOT = """
 <!-- ===== 여기까지 ===== -->
-<script>
-/* ===== 티스토리 전용: 회색 프사(내 배너)를 누르면 새 탭에 이미지만 띄움 =====
-   imgur 직링은 누른 곳·기기에 따라 이미지 대신 imgur 페이지(광고)로 넘어가기도 해서,
-   새 탭을 직접 열고 그 안에 이미지를 넣음 (페이지에 넣은 이미지는 항상 그대로 뜸)
-   ※ 티스토리는 스크립트 안 글자라도 바디·헤드 같은 태그 모양이 있으면 진짜 태그로 읽어서 페이지가 깨짐
-      → 새 탭 내용은 태그 글자 없이 하나씩 만들어 붙임 */
-(function() {
-  var a = document.querySelector('.oc-my-banner');
-  if (!a) return;
-  a.addEventListener('click', function(e) {
-    var w = window.open('', '_blank');
-    if (!w) return;   // 팝업이 막히면 그냥 링크로 열림
-    e.preventDefault();
-    var d = w.document;
-    d.title = 'My Banner';
-    var vp = d.createElement('meta');
-    vp.name = 'viewport';
-    vp.content = 'width=device-width, initial-scale=1';
-    d.head.appendChild(vp);
-    d.body.style.cssText = 'margin:0;min-height:100vh;background:#0e0e0e;display:flex;align-items:center;justify-content:center';
-    var img = d.createElement('img');
-    img.alt = 'My Banner';
-    img.style.cssText = 'display:block;max-width:100%;height:auto';
-    img.src = a.href;
-    // 폰은 그냥 이미지를 꾹 누르면 '이미지 주소 복사'가 안 나와서, 이미지를 자기 주소 링크로 감쌈
-    // → 꾹 누르면 '링크 주소 복사'로 이미지 주소를 가져갈 수 있음. 그냥 누르면 아무 데도 안 감
-    var link = d.createElement('a');
-    link.href = a.href;
-    link.style.cssText = 'display:block;max-width:100%';
-    link.addEventListener('click', function(ev) { ev.preventDefault(); });
-    link.appendChild(img);
-    d.body.appendChild(link);
-  });
-})();
-</script>
 </s_t3>
 </body>
 </html>
