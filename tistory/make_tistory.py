@@ -3,8 +3,8 @@
 두 파일은 거의 같다. 다른 곳은 세 군데뿐:
   1. 겉 틀: 티스토리 스킨에 필요한 <html>/<head>/<body>/<s_t3>와 티스토리 전용 CSS (아래 HEAD/FOOT)
   2. 배너 칸: 인포 홈이 채워주던 빈 자리(data-li-slot) 대신 tistory/banners.html의 배너 목록
-  3. 배너 패널 회색 프사: 누르면 새 탭에 내 배너 이미지(MY_BANNER)가 열리고, 옆에 작은 회색 "My Banner ←←←" 글씨
-     (rel="noreferrer" = 어느 사이트에서 왔는지 안 알림 → imgur가 광고 페이지로 안 보내고 이미지만 보여줌)
+  3. 배너 패널 회색 프사: 누르면 새 탭에 내 배너 이미지(MY_BANNER)만 뜨고, 옆에 작은 회색 "My Banner ←←←" 글씨
+     (imgur 주소를 바로 열면 imgur가 광고 페이지로 보내서, 내 블로그 주소#mybanner 탭에서 이미지만 보여줌)
 인포용을 고친 뒤 이 스크립트를 다시 돌리면 티스토리용에도 그대로 반영된다.
 """
 import pathlib
@@ -51,6 +51,48 @@ html .oc-banner-user { position: relative; }
 
 FOOT = """
 <!-- ===== 여기까지 ===== -->
+<script>
+/* ===== 티스토리 전용: 회색 프사(내 배너) =====
+   imgur 주소를 바로 열면 imgur가 이미지 대신 광고 페이지로 보내서,
+   내 블로그 주소에 #mybanner 를 붙인 새 탭을 열고 그 탭에선 페이지 대신 배너 이미지만 보여줌.
+   (주소창은 블로그 주소지만, 이미지를 PC는 우클릭 '이미지 주소 복사', 폰은 꾹 눌러 '링크 주소 복사'하면 imgur 주소)
+   ※ 티스토리는 스크립트 안 글자라도 바디·헤드 같은 태그 모양이 있으면 진짜 태그로 읽으니 그런 글자는 쓰지 않음 */
+(function() {
+  var a = document.querySelector('.oc-my-banner');
+  if (!a) return;
+  var src = a.href;
+  function showViewer(closable) {
+    var v = document.createElement('div');
+    v.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#0e0e0e;display:flex;align-items:center;justify-content:center';
+    var link = document.createElement('a');   // 이미지를 자기 주소 링크로 감싸서 폰에서도 주소 복사 가능
+    link.href = src;
+    link.style.cssText = 'display:block;max-width:100%';
+    link.addEventListener('click', function(ev) { ev.preventDefault(); ev.stopPropagation(); });
+    var img = document.createElement('img');
+    img.alt = 'My Banner';
+    img.style.cssText = 'display:block;max-width:100%;height:auto';
+    img.src = src;
+    link.appendChild(img);
+    v.appendChild(link);
+    document.body.appendChild(v);
+    if (closable) v.addEventListener('click', function() { v.parentNode.removeChild(v); });
+    return v;
+  }
+  if (location.hash === '#mybanner') {
+    // 새 탭: 페이지는 숨기고 이미지만
+    var page = document.querySelector('.oc-wrap-outer');
+    if (page) page.style.display = 'none';
+    document.title = 'My Banner';
+    showViewer(false);
+    return;
+  }
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    var w = window.open(location.pathname + location.search + '#mybanner', '_blank');
+    if (!w) showViewer(true);   // 새 탭이 막히면 이 화면 위에 띄우고, 바탕 누르면 닫힘
+  });
+})();
+</script>
 </s_t3>
 </body>
 </html>
