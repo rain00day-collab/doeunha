@@ -1575,6 +1575,21 @@ seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 곽두철, 카니발, �
     if (!w) showViewer(true);   // 새 탭이 막히면 이 화면 위에 띄우고, 바탕 누르면 닫힘
   });
 })();
+/* ===== 티스토리 전용: 배너 칸 마우스 휠도 부드럽게 =====
+   인포에선 홈이 칸을 scrollBy로 움직여서 인포용 코드가 그걸 부드럽게 이어줬는데,
+   티스토리는 브라우저가 칸을 바로 움직여서 뚝뚝 끊김 → 휠 한 칸을 scrollBy로 넘겨서 같은 부드러움을 씀.
+   (폰 손가락 스크롤은 브라우저 기본 관성이 있어서 그대로) */
+(function() {
+  var box = document.querySelector('.oc-banner-scroll');
+  if (!box) return;
+  box.addEventListener('wheel', function(e) {
+    if (e.ctrlKey) return;   // 확대·축소는 그대로
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1);
+    if (!dy || box.scrollHeight <= box.clientHeight) return;
+    e.preventDefault();
+    box.scrollBy(0, dy);
+  }, { passive: false });
+})();
 </script>
 </s_t3>
 </body>

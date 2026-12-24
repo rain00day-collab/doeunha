@@ -5,6 +5,7 @@
   2. 배너 칸: 인포 홈이 채워주던 빈 자리(data-li-slot) 대신 tistory/banners.html의 배너 목록
   3. 배너 패널 회색 프사: 누르면 새 탭에 내 배너 이미지(MY_BANNER)만 뜨고, 옆에 작은 회색 "My Banner ←←←" 글씨
      (imgur 주소를 바로 열면 imgur가 광고 페이지로 보내서, 내 블로그 주소#mybanner 탭에서 이미지만 보여줌)
+  4. 배너 칸 마우스 휠: 인포처럼 부드럽게 미끄러지게 (FOOT 스크립트)
 인포용을 고친 뒤 이 스크립트를 다시 돌리면 티스토리용에도 그대로 반영된다.
 """
 import pathlib
@@ -91,6 +92,21 @@ FOOT = """
     var w = window.open(location.pathname + location.search + '#mybanner', '_blank');
     if (!w) showViewer(true);   // 새 탭이 막히면 이 화면 위에 띄우고, 바탕 누르면 닫힘
   });
+})();
+/* ===== 티스토리 전용: 배너 칸 마우스 휠도 부드럽게 =====
+   인포에선 홈이 칸을 scrollBy로 움직여서 인포용 코드가 그걸 부드럽게 이어줬는데,
+   티스토리는 브라우저가 칸을 바로 움직여서 뚝뚝 끊김 → 휠 한 칸을 scrollBy로 넘겨서 같은 부드러움을 씀.
+   (폰 손가락 스크롤은 브라우저 기본 관성이 있어서 그대로) */
+(function() {
+  var box = document.querySelector('.oc-banner-scroll');
+  if (!box) return;
+  box.addEventListener('wheel', function(e) {
+    if (e.ctrlKey) return;   // 확대·축소는 그대로
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1);
+    if (!dy || box.scrollHeight <= box.clientHeight) return;
+    e.preventDefault();
+    box.scrollBy(0, dy);
+  }, { passive: false });
 })();
 </script>
 </s_t3>
