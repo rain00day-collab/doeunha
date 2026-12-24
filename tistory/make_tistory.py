@@ -3,7 +3,7 @@
 두 파일은 거의 같다. 다른 곳은 세 군데뿐:
   1. 겉 틀: 티스토리 스킨에 필요한 <html>/<head>/<body>/<s_t3>와 티스토리 전용 CSS (아래 HEAD/FOOT)
   2. 배너 칸: 인포 홈이 채워주던 빈 자리(data-li-slot) 대신 tistory/banners.html의 배너 목록
-  3. 배너 패널 회색 프사: 누르면 내 배너 이미지(MY_BANNER)가 열리고, 옆에 작은 회색 "My Banner ←" 글씨
+  3. 배너 패널 회색 프사: 누르면 새 탭에 내 배너 이미지(MY_BANNER)만 뜨고, 옆에 작은 회색 "My Banner ←←←" 글씨
 인포용을 고친 뒤 이 스크립트를 다시 돌리면 티스토리용에도 그대로 반영된다.
 """
 import pathlib
@@ -34,11 +34,13 @@ html .oc-wrap-outer { box-sizing: border-box; }
 .oc-banner-list .oc-bn img { display: block; width: 100%; height: auto; }
 /* 배너가 페이지 안에 있으니 닫힐 때 먼저 숨길 필요 없음 → 카드랑 같이 사라짐 */
 html .oc-banner-frame.is-off .oc-banner-scroll { display: block; }
-/* 회색 프사 = 내 배너 링크, 옆에 작은 회색 글씨 "My / Banner / ←" (Banner 제목과 같은 색, 9px, 왼쪽 정렬)
-   세 줄 덩어리 가운데 = 아랫줄 두 번째 아이콘(메일) 가운데: 여백 14 + 아이콘 50 + 간격 10 + 반 25 = 99 (줄끼리는 왼쪽 정렬) */
+/* 회색 프사 = 내 배너 링크, 옆에 작은 회색 글씨 "My / Banner / ←←←" (Banner 제목과 같은 색, 9px, 줄끼리 왼쪽 정렬)
+   세 줄 덩어리 가운데 = 아랫줄 두 번째 아이콘(메일) 가운데: 여백 14 + 아이콘 50 + 간격 10 + 반 25 = 99
+   (프리텐다드로 잰 값) 글자 잉크가 상자보다 0.03em 오른쪽이라 그만큼 왼쪽으로,
+   맨 아래 화살표 줄이 가늘어서 덩어리가 위로 떠 보이니 0.1em 아래로 */
 html .oc-banner-user { position: relative; }
 .oc-my-banner { display: block; width: max-content; border-radius: 50%; }
-.oc-my-banner-label { position: absolute; top: 50%; left: calc(99px * var(--u, 1)); transform: translate(-50%, -50%); text-align: left; white-space: nowrap; color: #8b8b8b; font-size: calc(9px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
+.oc-my-banner-label { position: absolute; top: 50%; left: calc(99px * var(--u, 1)); transform: translate(calc(-50% - 0.03em), calc(-50% + 0.1em)); text-align: left; white-space: nowrap; color: #8b8b8b; font-size: calc(9px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
 </style>
 </head>
 <body id="[##_body_id_##]">
@@ -48,6 +50,24 @@ html .oc-banner-user { position: relative; }
 
 FOOT = """
 <!-- ===== 여기까지 ===== -->
+<script>
+/* ===== 티스토리 전용: 회색 프사(내 배너)를 누르면 새 탭에 이미지만 띄움 =====
+   imgur 직링은 누른 곳·기기에 따라 이미지 대신 imgur 페이지(광고)로 넘어가기도 해서,
+   새 탭을 직접 열고 그 안에 이미지를 넣음 (페이지에 넣은 이미지는 항상 그대로 뜸) */
+(function() {
+  var a = document.querySelector('.oc-my-banner');
+  if (!a) return;
+  a.addEventListener('click', function(e) {
+    var w = window.open('', '_blank');
+    if (!w) return;   // 팝업이 막히면 그냥 링크로 열림
+    e.preventDefault();
+    w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Banner</title></head>' +
+      '<body style="margin:0;min-height:100vh;background:#0e0e0e;display:flex;align-items:center;justify-content:center">' +
+      '<img src="' + a.href + '" alt="My Banner" style="display:block;max-width:100%;height:auto"></body></html>');
+    w.document.close();
+  });
+})();
+</script>
 </s_t3>
 </body>
 </html>
@@ -69,8 +89,8 @@ def main():
     j = next(n for n, line in enumerate(lines) if AVATAR in line)
     indent = lines[j][:len(lines[j]) - len(lines[j].lstrip())]
     lines[j:j + 1] = [
-        indent + '<a class="oc-my-banner" href="' + MY_BANNER + '" target="_blank" rel="noopener" aria-label="My Banner">' + AVATAR + '</a>',
-        indent + '<span class="oc-my-banner-label">My<br>Banner<br>←</span>',
+        indent + '<a class="oc-my-banner" href="' + MY_BANNER + '" target="_blank" rel="noopener noreferrer" aria-label="My Banner">' + AVATAR + '</a>',
+        indent + '<span class="oc-my-banner-label">My<br>Banner<br>←←←</span>',
     ]
     out = HEAD + '\n'.join(lines).rstrip('\n') + FOOT
     (ROOT / 'luvinfo_page_tistory.html').write_text(out, encoding='utf-8')
