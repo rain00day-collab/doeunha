@@ -1553,7 +1553,14 @@ seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 곽두철, 카니발, �
     img.alt = 'My Banner';
     img.style.cssText = 'display:block;max-width:100%;height:auto';
     img.src = a.href;
-    d.body.appendChild(img);
+    // 폰은 그냥 이미지를 꾹 누르면 '이미지 주소 복사'가 안 나와서, 이미지를 자기 주소 링크로 감쌈
+    // → 꾹 누르면 '링크 주소 복사'로 이미지 주소를 가져갈 수 있음. 그냥 누르면 아무 데도 안 감
+    var link = d.createElement('a');
+    link.href = a.href;
+    link.style.cssText = 'display:block;max-width:100%';
+    link.addEventListener('click', function(ev) { ev.preventDefault(); });
+    link.appendChild(img);
+    d.body.appendChild(link);
   });
 })();
 </script>
