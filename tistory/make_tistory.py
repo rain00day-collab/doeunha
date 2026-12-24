@@ -3,7 +3,7 @@
 두 파일은 거의 같다. 다른 곳은 세 군데뿐:
   1. 겉 틀: 티스토리 스킨에 필요한 <html>/<head>/<body>/<s_t3>와 티스토리 전용 CSS (아래 HEAD/FOOT)
   2. 배너 칸: 인포 홈이 채워주던 빈 자리(data-li-slot) 대신 tistory/banners.html의 배너 목록
-  3. 배너 패널 회색 프사: 누르면 내 배너 이미지(MY_BANNER)가 열리고, 옆에 작은 회색 "← My Banner" 글씨
+  3. 배너 패널 회색 프사: 누르면 내 배너 이미지(MY_BANNER)가 열리고, 옆에 작은 회색 "My Banner ←" 글씨
 인포용을 고친 뒤 이 스크립트를 다시 돌리면 티스토리용에도 그대로 반영된다.
 """
 import pathlib
@@ -34,11 +34,11 @@ html .oc-wrap-outer { box-sizing: border-box; }
 .oc-banner-list .oc-bn img { display: block; width: 100%; height: auto; }
 /* 배너가 페이지 안에 있으니 닫힐 때 먼저 숨길 필요 없음 → 카드랑 같이 사라짐 */
 html .oc-banner-frame.is-off .oc-banner-scroll { display: block; }
-/* 회색 프사 = 내 배너 링크, 옆에 작은 회색 글씨 "← My / Banner" (Banner 제목과 같은 색, 9px)
-   글씨 가운데 = 아랫줄 두 번째 아이콘(메일) 가운데: 왼쪽 여백 14 + 아이콘 50 + 간격 10 + 반 25 = 99 */
+/* 회색 프사 = 내 배너 링크, 옆에 작은 회색 글씨 "My / Banner / ←" (Banner 제목과 같은 색, 9px, 왼쪽 정렬)
+   글씨 왼쪽 끝 = 아랫줄 두 번째 아이콘(메일) 안 봉투 그림 왼쪽 끝: 여백 14 + 아이콘 50 + 간격 10 + 봉투까지 12 = 86 */
 html .oc-banner-user { position: relative; }
 .oc-my-banner { display: block; width: max-content; border-radius: 50%; }
-.oc-my-banner-label { position: absolute; top: 50%; left: calc(99px * var(--u, 1)); transform: translate(-50%, -50%); text-align: center; white-space: nowrap; color: #8b8b8b; font-size: calc(9px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
+.oc-my-banner-label { position: absolute; top: 50%; left: calc(86px * var(--u, 1)); transform: translateY(-50%); text-align: left; white-space: nowrap; color: #8b8b8b; font-size: calc(9px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
 </style>
 </head>
 <body id="[##_body_id_##]">
@@ -70,7 +70,7 @@ def main():
     indent = lines[j][:len(lines[j]) - len(lines[j].lstrip())]
     lines[j:j + 1] = [
         indent + '<a class="oc-my-banner" href="' + MY_BANNER + '" target="_blank" rel="noopener" aria-label="My Banner">' + AVATAR + '</a>',
-        indent + '<span class="oc-my-banner-label">← My<br>Banner</span>',
+        indent + '<span class="oc-my-banner-label">My<br>Banner<br>←</span>',
     ]
     out = HEAD + '\n'.join(lines).rstrip('\n') + FOOT
     (ROOT / 'luvinfo_page_tistory.html').write_text(out, encoding='utf-8')
