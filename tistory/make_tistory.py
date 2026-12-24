@@ -35,10 +35,10 @@ html .oc-wrap-outer { box-sizing: border-box; }
 /* 배너가 페이지 안에 있으니 닫힐 때 먼저 숨길 필요 없음 → 카드랑 같이 사라짐 */
 html .oc-banner-frame.is-off .oc-banner-scroll { display: block; }
 /* 회색 프사 = 내 배너 링크, 옆에 작은 회색 글씨 "My / Banner / ←" (Banner 제목과 같은 색, 9px, 왼쪽 정렬)
-   글씨 왼쪽 끝 = 아랫줄 두 번째 아이콘(메일) 안 봉투 그림 왼쪽 끝: 여백 14 + 아이콘 50 + 간격 10 + 봉투까지 12 = 86 */
+   세 줄 덩어리 가운데 = 아랫줄 두 번째 아이콘(메일) 가운데: 여백 14 + 아이콘 50 + 간격 10 + 반 25 = 99 (줄끼리는 왼쪽 정렬) */
 html .oc-banner-user { position: relative; }
 .oc-my-banner { display: block; width: max-content; border-radius: 50%; }
-.oc-my-banner-label { position: absolute; top: 50%; left: calc(86px * var(--u, 1)); transform: translateY(-50%); text-align: left; white-space: nowrap; color: #8b8b8b; font-size: calc(9px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
+.oc-my-banner-label { position: absolute; top: 50%; left: calc(99px * var(--u, 1)); transform: translate(-50%, -50%); text-align: left; white-space: nowrap; color: #8b8b8b; font-size: calc(9px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
 </style>
 </head>
 <body id="[##_body_id_##]">
