@@ -34,10 +34,11 @@ html .oc-wrap-outer { box-sizing: border-box; }
 .oc-banner-list .oc-bn img { display: block; width: 100%; height: auto; }
 /* 배너가 페이지 안에 있으니 닫힐 때 먼저 숨길 필요 없음 → 카드랑 같이 사라짐 */
 html .oc-banner-frame.is-off .oc-banner-scroll { display: block; }
-/* 회색 프사 = 내 배너 링크, 옆에 Banner 제목과 같은 작은 회색 글씨 "← My / Banner" */
-html .oc-banner-user { display: flex; align-items: center; gap: calc(12px * var(--u, 1)); }
-.oc-my-banner { display: block; flex-shrink: 0; border-radius: 50%; }
-.oc-my-banner-label { color: #8b8b8b; font-size: calc(10.5px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
+/* 회색 프사 = 내 배너 링크, 옆에 작은 회색 글씨 "← My / Banner" (Banner 제목과 같은 색, 9px)
+   글씨 가운데 = 아랫줄 두 번째 아이콘(메일) 가운데: 왼쪽 여백 14 + 아이콘 50 + 간격 10 + 반 25 = 99 */
+html .oc-banner-user { position: relative; }
+.oc-my-banner { display: block; width: max-content; border-radius: 50%; }
+.oc-my-banner-label { position: absolute; top: 50%; left: calc(99px * var(--u, 1)); transform: translate(-50%, -50%); text-align: center; white-space: nowrap; color: #8b8b8b; font-size: calc(9px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
 </style>
 </head>
 <body id="[##_body_id_##]">
