@@ -1575,20 +1575,35 @@ seraphix - 넵튠, 젠, 에테르, 오비탈, 캐리온, 곽두철, 카니발, �
     if (!w) showViewer(true);   // 새 탭이 막히면 이 화면 위에 띄우고, 바탕 누르면 닫힘
   });
 })();
-/* ===== 티스토리 전용: 배너 칸 마우스 휠도 부드럽게 =====
-   인포에선 홈이 칸을 scrollBy로 움직여서 인포용 코드가 그걸 부드럽게 이어줬는데,
-   티스토리는 브라우저가 칸을 바로 움직여서 뚝뚝 끊김 → 휠 한 칸을 scrollBy로 넘겨서 같은 부드러움을 씀.
-   (폰 손가락 스크롤은 브라우저 기본 관성이 있어서 그대로) */
+/* ===== 티스토리 전용: 배너 칸 스크롤을 인포처럼 부드럽게 (PC 휠 + 폰 손가락) =====
+   인포에선 홈이 칸을 scrollBy로 움직여서 인포용 코드가 그걸 부드럽게 이어주고, 폰은 손 뗀 뒤 관성까지 줬는데,
+   티스토리는 브라우저가 칸을 바로 움직여서 그 코드를 안 거침
+   → 휠 한 칸·손가락 움직임을 scrollBy로 넘겨서 인포와 같은 부드러움·관성을 씀 */
 (function() {
   var box = document.querySelector('.oc-banner-scroll');
   if (!box) return;
+  function canScroll() { return box.scrollHeight > box.clientHeight; }
   box.addEventListener('wheel', function(e) {
     if (e.ctrlKey) return;   // 확대·축소는 그대로
     var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1);
-    if (!dy || box.scrollHeight <= box.clientHeight) return;
+    if (!dy || !canScroll()) return;
     e.preventDefault();
     box.scrollBy(0, dy);
   }, { passive: false });
+  // 폰: 손가락 하나로 끄는 만큼 scrollBy → 손가락을 부드럽게 따라오고, 손 떼면 그 속도로 미끄러지다 멈춤
+  var lastY = null;
+  box.addEventListener('touchstart', function(e) {
+    lastY = e.touches.length === 1 ? e.touches[0].clientY : null;
+  }, { passive: true });
+  box.addEventListener('touchmove', function(e) {
+    if (lastY === null || e.touches.length !== 1 || !canScroll()) return;
+    var y = e.touches[0].clientY, dy = lastY - y;
+    lastY = y;
+    e.preventDefault();
+    if (dy) box.scrollBy(0, dy);
+  }, { passive: false });
+  box.addEventListener('touchend', function() { lastY = null; }, { passive: true });
+  box.addEventListener('touchcancel', function() { lastY = null; }, { passive: true });
 })();
 </script>
 </s_t3>
