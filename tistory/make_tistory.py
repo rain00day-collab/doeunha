@@ -53,7 +53,9 @@ FOOT = """
 <script>
 /* ===== 티스토리 전용: 회색 프사(내 배너)를 누르면 새 탭에 이미지만 띄움 =====
    imgur 직링은 누른 곳·기기에 따라 이미지 대신 imgur 페이지(광고)로 넘어가기도 해서,
-   새 탭을 직접 열고 그 안에 이미지를 넣음 (페이지에 넣은 이미지는 항상 그대로 뜸) */
+   새 탭을 직접 열고 그 안에 이미지를 넣음 (페이지에 넣은 이미지는 항상 그대로 뜸)
+   ※ 티스토리는 스크립트 안 글자라도 바디·헤드 같은 태그 모양이 있으면 진짜 태그로 읽어서 페이지가 깨짐
+      → 새 탭 내용은 태그 글자 없이 하나씩 만들어 붙임 */
 (function() {
   var a = document.querySelector('.oc-my-banner');
   if (!a) return;
@@ -61,10 +63,18 @@ FOOT = """
     var w = window.open('', '_blank');
     if (!w) return;   // 팝업이 막히면 그냥 링크로 열림
     e.preventDefault();
-    w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Banner</title></head>' +
-      '<body style="margin:0;min-height:100vh;background:#0e0e0e;display:flex;align-items:center;justify-content:center">' +
-      '<img src="' + a.href + '" alt="My Banner" style="display:block;max-width:100%;height:auto"></body></html>');
-    w.document.close();
+    var d = w.document;
+    d.title = 'My Banner';
+    var vp = d.createElement('meta');
+    vp.name = 'viewport';
+    vp.content = 'width=device-width, initial-scale=1';
+    d.head.appendChild(vp);
+    d.body.style.cssText = 'margin:0;min-height:100vh;background:#0e0e0e;display:flex;align-items:center;justify-content:center';
+    var img = d.createElement('img');
+    img.alt = 'My Banner';
+    img.style.cssText = 'display:block;max-width:100%;height:auto';
+    img.src = a.href;
+    d.body.appendChild(img);
   });
 })();
 </script>
@@ -93,6 +103,9 @@ def main():
         indent + '<span class="oc-my-banner-label">My<br>Banner<br>←←←</span>',
     ]
     out = HEAD + '\n'.join(lines).rstrip('\n') + FOOT
+    # 티스토리는 뼈대 태그 모양을 글자 그대로 찾아 읽으니 하나씩만 있어야 함 (스크립트 안에 있으면 페이지가 깨짐)
+    for tag in ('<!DOCTYPE', '<html', '</html>', '<head>', '</head>', '<body', '</body>', '<title>'):
+        assert out.count(tag) == 1, '티스토리를 깨뜨리는 태그 모양이 여러 번 있음: ' + tag
     (ROOT / 'luvinfo_page_tistory.html').write_text(out, encoding='utf-8')
 
 
