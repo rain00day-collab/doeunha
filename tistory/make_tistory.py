@@ -1,14 +1,17 @@
 """인포용 luvinfo_page.html로 티스토리 스킨용 luvinfo_page_tistory.html을 만든다.
 
-두 파일은 거의 같다. 다른 곳은 두 군데뿐:
+두 파일은 거의 같다. 다른 곳은 세 군데뿐:
   1. 겉 틀: 티스토리 스킨에 필요한 <html>/<head>/<body>/<s_t3>와 티스토리 전용 CSS (아래 HEAD/FOOT)
   2. 배너 칸: 인포 홈이 채워주던 빈 자리(data-li-slot) 대신 tistory/banners.html의 배너 목록
+  3. 배너 패널 회색 프사: 누르면 내 배너 이미지(MY_BANNER)가 열리고, 옆에 작은 회색 "← My Banner" 글씨
 인포용을 고친 뒤 이 스크립트를 다시 돌리면 티스토리용에도 그대로 반영된다.
 """
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SLOT = '<div class="oc-banner-slot" data-li-slot="bn"></div>'
+AVATAR = '<div class="oc-banner-avatar"></div>'
+MY_BANNER = 'https://i.imgur.com/eRklrp4.png'   # 회색 프사를 누르면 열리는 내 배너 (바꾸려면 여기)
 
 HEAD = """<!DOCTYPE html>
 <html lang="ko">
@@ -31,6 +34,10 @@ html .oc-wrap-outer { box-sizing: border-box; }
 .oc-banner-list .oc-bn img { display: block; width: 100%; height: auto; }
 /* 배너가 페이지 안에 있으니 닫힐 때 먼저 숨길 필요 없음 → 카드랑 같이 사라짐 */
 html .oc-banner-frame.is-off .oc-banner-scroll { display: block; }
+/* 회색 프사 = 내 배너 링크, 옆에 Banner 제목과 같은 작은 회색 글씨 "← My / Banner" */
+html .oc-banner-user { display: flex; align-items: center; gap: calc(12px * var(--u, 1)); }
+.oc-my-banner { display: block; flex-shrink: 0; border-radius: 50%; }
+.oc-my-banner-label { color: #8b8b8b; font-size: calc(10.5px * var(--u, 1)); line-height: 1.3; font-weight: 400; letter-spacing: 0; }
 </style>
 </head>
 <body id="[##_body_id_##]">
@@ -50,6 +57,7 @@ def main():
     page = (ROOT / 'luvinfo_page.html').read_text(encoding='utf-8')
     banners = (ROOT / 'tistory' / 'banners.html').read_text(encoding='utf-8')
     assert page.count(SLOT) == 1, '인포용에서 배너 자리를 못 찾음'
+    assert page.count(AVATAR) == 1, '인포용에서 회색 프사를 못 찾음'
     lines = page.split('\n')
     i = next(n for n, line in enumerate(lines) if SLOT in line)
     indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
@@ -57,6 +65,12 @@ def main():
     block += [indent + '  ' + b if b.strip() else b for b in banners.rstrip('\n').split('\n')]
     block += [indent + '</div>']
     lines[i:i + 1] = block
+    j = next(n for n, line in enumerate(lines) if AVATAR in line)
+    indent = lines[j][:len(lines[j]) - len(lines[j].lstrip())]
+    lines[j:j + 1] = [
+        indent + '<a class="oc-my-banner" href="' + MY_BANNER + '" target="_blank" rel="noopener" aria-label="My Banner">' + AVATAR + '</a>',
+        indent + '<span class="oc-my-banner-label">← My<br>Banner</span>',
+    ]
     out = HEAD + '\n'.join(lines).rstrip('\n') + FOOT
     (ROOT / 'luvinfo_page_tistory.html').write_text(out, encoding='utf-8')
 
