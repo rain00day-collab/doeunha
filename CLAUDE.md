@@ -84,7 +84,10 @@ OC 페어 소개 페이지. 디자인 이름은 "Boutique".
   `html`·`body` 선택자는 `.li-wrap`으로 바뀌고, 거기 적은 width·overflow:hidden은 지워져.
 - iframe 높이는 `.li-wrap` 높이를 재서 정해. 내용 높이가 120px보다 낮으면 화면 높이만큼 늘려줘.
 - 바탕색은 부모 페이지에도 칠해져서 화면 전체가 그 색이 돼.
-- 테스트: `tests/dearmine/parent.html`이 부모 흉내야. `curl -L https://dearmine.info/frame -o frame.html`로 받고
+- 디자인 → CSS 칸(사이트 전체에 적용, 거의 안 걸러짐)으로 부모 페이지의 `.foot`(아래 DEARMINE 줄)·`.pager`를 숨기고 스크롤을 막을 수 있어.
+  `body[data-fullbleed="on"]`으로 범위를 좁혀서 꽉 채움 페이지에만 걸리게 했어. 붙여넣을 내용은 `dearinfo_design.css`.
+- iframe 안에서 wheel·touchmove·스크롤 키를 preventDefault 하면 부모 페이지도 안 밀려(테스트로 확인).
+- 테스트: `tests/dearmine/parent.html`이 부모 흉내야(`&css=1`이면 usercss.css를 디자인 CSS처럼 넣음, `h2.js`는 스크롤 막힘 확인). `curl -L https://dearmine.info/frame -o frame.html`로 받고
   `PARENT_OK` 줄을 `/.*/`로 바꾼 다음, page.html이랑 같은 폴더에서 http.server(8705)를 띄우고
   `node h.js 이름:page.html:full:m` 식으로 돌려(세 번째 칸 full = 화면 꽉 채움, 네 번째 칸 m = 아이폰).
 
@@ -92,7 +95,9 @@ OC 페어 소개 페이지. 디자인 이름은 "Boutique".
 
 - `dearinfo_page.html`: 파란 바탕(#4790DD)에 흰 선 펄서 지도. 사용자가 준 사진(654×490)을 재서 그린 거라
   좌표는 전부 사진 기준이야. 스크립트 없이 SVG 하나로 그려서 브라우저가 바로 늘리고 줄여. 예전에 JS로 다시 그렸더니 배율 바꿀 때 잔상·끊김이 생겼어.
-- 그림 칸은 화면 높이(100vh)이고, 그림은 칸 안에서 사진 비율 그대로 최대한 커.
+- 그림 칸은 화면 높이(100vh)이고, 그림(사진 틀)은 화면 높이의 66%(폰은 돌린 그림이 폭 80% 이하)라 위아래가 안 잘려.
+  사용자가 "크고 굵다"고 해서 줄였어: 선 1.05, 눈금 0.8 (사진 좌표 기준 굵기).
+- 휠·터치·스크롤 키를 다 막아놨어.
 - 폰(터치 화면, `hover:none and pointer:coarse`)에서는 시계 방향으로 90도 돌린 그림이야.
 - 가로로 제일 긴 두 선(오른쪽 수평선, 왼쪽 아래로 살짝 기운 선)은 아주 길게 그려두고 칸 끝에서 잘려.
 - 디어인포 페이지 설정은 "화면 꽉 채움"으로 써야 화면 가득 보여.
