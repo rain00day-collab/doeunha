@@ -1,11 +1,12 @@
 /* ===== 누르면 물감처럼 하얗게 번지고 → 파란 점 =====
    속도·크기는 여기 숫자만 바꾸면 돼 (ms = 1/1000초) */
 (function(){
-  var COVER_MS = 2300;   // 하얗게 번지는 속도(클수록 느림) — 다 덮이는 순간 다음으로 넘어감
+  var COVER_MS = 1700;   // 하얗게 번지는 속도(클수록 느림) — 다 덮이는 순간 다음으로 넘어감
   var WOBBLE   = 1;      // 테두리 요동 빠르기(1 = 기본, 클수록 빠름)
   var WAVY     = 1;      // 테두리 굴곡 깊이(1 = 기본, 클수록 깊음)
-  var DOT_MS   = 750;    // 파란 점이 떠오르는 시간
-  var DOT_R    = 5.5;    // 파란 점 반지름(px)
+  var DOT_WAIT = 150;    // 하얘진 뒤 파란 점이 생기기 전 잠깐 쉬는 시간
+  var DOT_MS   = 1900;   // 파란 점이 천천히 생기는 시간
+  var DOT_R    = 3;      // 파란 점 반지름(px)
   var BLUE = '#4790DD', WHITE = '#FFFFFF', NS = 'http://www.w3.org/2000/svg';
 
   var wrap = document.querySelector('.pm-wrap'), fx = document.querySelector('.pm-fx');
@@ -40,7 +41,7 @@
     return d + 'Z';
   }
   /* 번지는 빠르기: 처음 톡 퍼지고, 가운데 시원하게, 끝은 살짝 늦춤 */
-  function grow(p){ return .5 * (.5 - .5 * Math.cos(Math.PI * p)) + .5 * (1 - (1 - p) * (1 - p)); }
+  function grow(p){ return .72 * (.5 - .5 * Math.cos(Math.PI * p)) + .28 * (1 - (1 - p) * (1 - p)); }
 
   /* 테두리 물결: 여러 굵기의 물결이 제각각 다른 속도·방향으로 흐르고, 세기도 계속 바뀜 */
   function newSeed(){
@@ -66,16 +67,17 @@
     loop();
   }
   function drawCover(now){
-    var p = Math.min(1, (now - t0) / COVER_MS), b = box(), c = center(), t = (now - t0) / 1000 * WOBBLE;
+    var p = Math.min(1, (now - t0) / COVER_MS), b = box(), c = center(), s = (now - t0) / 1000, t = (s + .35 * (1 - Math.exp(-s * 3))) * WOBBLE;   // 시작할 때 살짝 더 빠르게 출렁
     var F = far(c, b), Rmax = F * 1.5, R = Math.max(6, Rmax * grow(p));
-    var calm = p < .7 ? 1 : 1 - (p - .7) / .3 * .5;              // 마지막에만 살짝 잔잔하게(빈틈없이 덮으려고)
+    var e = Math.min(1, p / .6), calm = .18 + 1.37 * (1 - e * e * (3 - 2 * e));   // 시작은 크게 요동, 뒤로 갈수록 잔잔하게
     var small = Math.min(1, R / (F * .35));                      // 작을 땐 잔굴곡을 줄여서 구름처럼 오돌토돌하지 않게
-    var amp = seed.w.map(function(w){ var fine = w.k >= 8 ? small * small : 1;
-      return w.a * WAVY * calm * fine * (.45 + .55 * Math.sin(w.m * t + w.mp)); });
+    var depth = .25 + .3 * e;                                      // 초반엔 물결이 약해지는 순간 없이 늘 크게
+    var amp = seed.w.map(function(w){ var fine = w.k >= 11 ? small * small : (w.k >= 8 ? .5 + .5 * small : 1);
+      return w.a * WAVY * calm * fine * (1 - depth + depth * Math.sin(w.m * t + w.mp)); });
     var N = 96, pts = [], minR = 1e9;
     for (var i = 0; i < N; i++) {
       var th = i / N * 6.283;
-      var r = R * Math.max(.25, 1 + edge(th, t, amp));
+      var r = R * Math.max(.3, 1 + edge(th, t, amp));
       pts.push([c.x + r * Math.cos(th), c.y + r * Math.sin(th)]);
       if (r < minR) minR = r;
     }
@@ -92,12 +94,12 @@
   }
 
   /* ---- 2. 파란 점 (가만히 떠 있음) ---- */
-  function backOut(p){ var s = 1.9; p -= 1; return 1 + p * p * ((s + 1) * p + s); }
   function drawDot(now){
-    var c = center(), appear = Math.min(1, (now - t0) / DOT_MS);
+    var c = center(), appear = Math.max(0, Math.min(1, (now - t0 - DOT_WAIT) / DOT_MS));
+    var g = 1 - Math.pow(1 - appear, 3);                                   // 천천히 스며들듯 커짐
     dot.setAttribute('cx', f(c.x)); dot.setAttribute('cy', f(c.y));
-    dot.setAttribute('r', Math.max(0, DOT_R * (appear < 1 ? backOut(appear) : 1)).toFixed(2));
-    dot.setAttribute('opacity', Math.min(1, appear * 1.6).toFixed(3));
+    dot.setAttribute('r', (DOT_R * (.35 + .65 * g)).toFixed(2));
+    dot.setAttribute('opacity', (appear * appear * (3 - 2 * appear)).toFixed(3));
     dotHit.setAttribute('cx', f(c.x)); dotHit.setAttribute('cy', f(c.y));
     if (appear >= 1) { state = 'rest'; stopLoop(); }
   }
