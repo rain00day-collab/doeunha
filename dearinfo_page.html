@@ -66,11 +66,11 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 /* ===== 누르면 물감처럼 하얗게 번지고 → 파란 점 =====
    속도·크기는 여기 숫자만 바꾸면 돼 (ms = 1/1000초) */
 (function(){
-  var COVER_MS = 1700;   // 하얗게 번지는 속도(클수록 느림) — 다 덮이는 순간 다음으로 넘어감
+  var COVER_MS = 2000;   // 하얗게 번지는 속도(클수록 느림) — 다 덮이는 순간 다음으로 넘어감
   var WOBBLE   = 1;      // 테두리 요동 빠르기(1 = 기본, 클수록 빠름)
   var WAVY     = 1;      // 테두리 굴곡 깊이(1 = 기본, 클수록 깊음)
-  var DOT_WAIT = 150;    // 하얘진 뒤 파란 점이 생기기 전 잠깐 쉬는 시간
-  var DOT_MS   = 1900;   // 파란 점이 천천히 생기는 시간
+  var DOT_WAIT = 1300;   // 하얘진 뒤 흰 화면으로 머무는 시간 → 그다음 파란 점
+  var DOT_MS   = 450;    // 파란 점이 또렷해지는 시간
   var DOT_R    = 3;      // 파란 점 반지름(px)
   var BLUE = '#4790DD', WHITE = '#FFFFFF', NS = 'http://www.w3.org/2000/svg';
 
@@ -106,15 +106,17 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     return d + 'Z';
   }
   /* 번지는 빠르기: 처음 톡 퍼지고, 가운데 시원하게, 끝은 살짝 늦춤 */
-  function grow(p){ return .72 * (.5 - .5 * Math.cos(Math.PI * p)) + .28 * (1 - (1 - p) * (1 - p)); }
+  function grow(p){ var a = 1 - Math.pow(1 - p, 2.6), b = .5 - .5 * Math.cos(Math.PI * p); return a * (.55 + .45 * p) + b * (.45 - .45 * p); }   // 부드럽게 시작 → 물처럼 스르르 퍼지다가 → 천천히 멈춤
 
   /* 테두리 물결: 여러 굵기의 물결이 제각각 다른 속도·방향으로 흐르고, 세기도 계속 바뀜 */
   function newSeed(){
     var s = { w: [] };
-    [[2, .16], [3, .14], [4, .11], [5, .09], [6, .07], [8, .05], [11, .032], [15, .02]].forEach(function(k){
+    /* 큰 물결(2~4): 전체가 네모·세모처럼 크게 찌그러진 모양 / 잔물결(13~29): 가장자리가 잘게 꿈틀
+       가운데 굵기(5~9)는 구름처럼 둥근 혹이 생겨서 거의 안 씀 */
+    [[2, .13], [3, .12], [4, .11], [5, .03], [13, .014], [19, .011], [29, .007]].forEach(function(k){
       s.w.push({ k: k[0], a: k[1] * rnd(.75, 1.25), ph: rnd(0, 6.283),
-                 v: (Math.random() < .5 ? -1 : 1) * rnd(2.2, 4.2) * (1 + k[0] * .06),   // 흐르는 속도
-                 m: rnd(3, 6.5), mp: rnd(0, 6.283) });                                   // 세기가 출렁이는 속도
+                 v: (Math.random() < .5 ? -1 : 1) * (k[0] < 10 ? rnd(1.1, 1.9) : rnd(2, 3.4)),   // 흐르는 속도(느긋하게)
+                 m: rnd(1.2, 2.4), mp: rnd(0, 6.283) });                                         // 세기가 출렁이는 속도
     });
     return s;
   }
@@ -132,12 +134,11 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     loop();
   }
   function drawCover(now){
-    var p = Math.min(1, (now - t0) / COVER_MS), b = box(), c = center(), s = (now - t0) / 1000, t = (s + .35 * (1 - Math.exp(-s * 3))) * WOBBLE;   // 시작할 때 살짝 더 빠르게 출렁
-    var F = far(c, b), Rmax = F * 1.5, R = Math.max(6, Rmax * grow(p));
+    var p = Math.min(1, (now - t0) / COVER_MS), b = box(), c = center(), t = (now - t0) / 1000 * WOBBLE;
+    var F = far(c, b), Rmax = F * 1.32, R = Math.max(6, Rmax * grow(p));
     var e = Math.min(1, p / .6), calm = .18 + 1.37 * (1 - e * e * (3 - 2 * e));   // 시작은 크게 요동, 뒤로 갈수록 잔잔하게
-    var small = Math.min(1, R / (F * .35));                      // 작을 땐 잔굴곡을 줄여서 구름처럼 오돌토돌하지 않게
     var depth = .25 + .3 * e;                                      // 초반엔 물결이 약해지는 순간 없이 늘 크게
-    var amp = seed.w.map(function(w){ var fine = w.k >= 11 ? small * small : (w.k >= 8 ? .5 + .5 * small : 1);
+    var amp = seed.w.map(function(w){ var fine = w.k >= 10 ? .6 + .4 * calm : 1;   // 잔물결은 후반에도 조금 남김
       return w.a * WAVY * calm * fine * (1 - depth + depth * Math.sin(w.m * t + w.mp)); });
     var N = 96, pts = [], minR = 1e9;
     for (var i = 0; i < N; i++) {
