@@ -73,6 +73,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 .pm-m{display:none;width:min(80%, calc(66vh * 490 / 654));}
 /* 별 가운데 누르는 칸 (보이지 않음) */
 .hit{cursor:pointer;pointer-events:all;}
+.pm-wrap,.pm-wrap *{-webkit-tap-highlight-color:transparent;outline:none;}
 .pm-d .hit-m,.pm-m .hit-d{display:none;}
 /* 하얗게 덮는 층 · 파란 점 · 맥박 원 */
 .pm-fx{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
@@ -91,7 +92,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 <div class="pm-wrap">
 <svg class="pm pm-d" viewBox="0 0 654 490" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">__ART__</svg>
 <svg class="pm pm-m" viewBox="0 0 490 654" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(490 0) rotate(90)">__ART__</g></svg>
-<svg class="pm-fx" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="fx-blob"></g><g class="fx-rings"></g><g class="fx-dot"></g></svg>
+<svg class="pm-fx" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="fx-blob"></g><g class="fx-dot"></g></svg>
 </div>
 <script>
 /* 스크롤 막기: 휠 · 터치로 밀기 · 스크롤 키 */
