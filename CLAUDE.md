@@ -104,4 +104,7 @@ OC 페어 소개 페이지. 디자인 이름은 "Boutique".
 - 폰(터치 화면, `hover:none and pointer:coarse`)에서는 시계 방향으로 90도 돌린 그림이야.
 - 가로로 제일 긴 두 선(오른쪽 수평선, 왼쪽 아래로 살짝 기운 선)은 아주 길게 그려두고 칸 끝에서 잘려.
 - 디어인포 페이지 설정은 "화면 꽉 채움"으로 써야 화면 가득 보여.
+- 티스토리용 `dearinfo_page_tistory.html`: **직접 고치지 말고** `python3 tistory/make_pulsar_tistory.py`로 만들어.
+  디어인포용과 다른 건 겉 틀(s_t3 등)·메뉴바 숨김·폰 주소창 맞춤(100dvh)뿐이야. 디어인포용을 고치면 같이 다시 만들어서 두 개 다 줘.
+  테스트는 `tests/dearmine/tistory_pulsar.js`(tpage.html = 치환 코드를 바꾼 티스토리용).
 - 다음 단계: 움직임, 누르는 곳 표시 추가 예정.
