@@ -1,0 +1,6 @@
+/* 디어인포 디자인 → CSS 칸에 붙여넣기
+   "화면 꽉 채움 + 위아래 여백 없이" 페이지에서만: 아래 DEARMINE 줄 · 페이지 넘김(‹ • • ›) 숨기고, 스크롤 막기 */
+body[data-fullbleed="on"] .pager,
+body[data-fullbleed="on"] .foot { display: none !important; }
+html:has(body[data-fullbleed="on"]),
+body[data-fullbleed="on"] { overflow: hidden !important; overscroll-behavior: none !important; }
