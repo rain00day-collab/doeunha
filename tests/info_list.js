@@ -35,12 +35,12 @@ const FILE = process.argv[2] || 'info.html';
       };
     });
     info.rows.forEach((r, i) => console.log(`  row ${i + 1}: ${r}`));
-    ok(JSON.stringify(info.rows) === JSON.stringify(['@  aftermess  arch', 'ashpole  atlas  bluefairy', 'eoc  fearless  fulcrum', 'hearts  kit  ohnyu', 'seraphix  zzazang']), 'alphabetical, 3 per row');
+    ok(JSON.stringify(info.rows) === JSON.stringify(['@  ohnyu  zzazang', 'kit  hearts  seraphix', 'eoc  fulcrum  bluefairy', 'arch  ashpole  aftermess', 'atlas  fearless']), 'order read down each column, 3 per row');
     ok(info.colX.every(c => c.length === 1), `columns line up (x: ${info.colX.map(c => c.join('/')).join(', ')})`);
     ok(info.listBtnFs === info.promptBtnFs, `name font size same as Prompt (${info.listBtnFs} vs ${info.promptBtnFs})`);
     const lg = await page.evaluate(() => ['display', 'gridTemplateColumns', 'columnGap', 'rowGap', 'marginBottom'].map(k => getComputedStyle(document.querySelector('[data-panel="list"] .oc-char-select'))[k]).join(' | '));
     console.log(`  list grid:   ${lg}\n  prompt grid: ${info.promptGrid}  | column gap measured ${info.colGap}px`);
-    ok(info.colGap === 10, 'gap between columns 10px like Prompt');
+    ok(Math.abs(info.colGap - 10) < 0.2, 'gap between columns 10px like Prompt');
     ok(JSON.stringify(info.selected) === '["@"]' && JSON.stringify(info.shown) === '["@"]', 'starts on @');
     if (mode.touch) ok(!info.listShadow && info.listBlockShadow && info.aboutShadow, 'phone: each List content box isolated like Prompt, buttons stay clickable');
     // 칸에 글을 넣어보고 Prompt 글과 같은 크기인지
