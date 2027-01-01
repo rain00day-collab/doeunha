@@ -107,4 +107,7 @@ OC 페어 소개 페이지. 디자인 이름은 "Boutique".
 - 티스토리용 `dearinfo_page_tistory.html`: **직접 고치지 말고** `python3 tistory/make_pulsar_tistory.py`로 만들어.
   디어인포용과 다른 건 겉 틀(s_t3 등)·메뉴바 숨김·폰 주소창 맞춤(100dvh)뿐이야. 디어인포용을 고치면 같이 다시 만들어서 두 개 다 줘.
   테스트는 `tests/dearmine/tistory_pulsar.js`(tpage.html = 치환 코드를 바꾼 티스토리용).
-- 다음 단계: 움직임, 누르는 곳 표시 추가 예정.
+- **직접 고치지 말고** `python3 tools/pulsar/gen2.py`로 만들어(선 좌표는 `model2.json`, 움직임은 `fx.js`).
+- 움직임(`fx.js`, 위쪽 숫자로 속도 조절): 별 가운데(보이지 않는 동그라미 `hit-d`/`hit-m`)를 누르면 하얀 물감 덩어리(물줄기 3개·방울 2개)가
+  1.9초 동안 화면을 덮고 → 그 자리에 파란 점(반지름 5.5px)이 두근두근 뛰면서 1.7초마다 얇은 파란 원(1px)이 퍼져.
+  CSS 애니메이션(@keyframes) 없이 JS로만 그려. 파란 점 누르면 `openPoster()` 실행(아직 빈칸, 다음에 포스터).
