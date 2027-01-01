@@ -69,9 +69,10 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   var COVER_MS = 2000;   // 하얗게 번지는 속도(클수록 느림) — 다 덮이는 순간 다음으로 넘어감
   var WOBBLE   = 1;      // 테두리 요동 빠르기(1 = 기본, 클수록 빠름)
   var WAVY     = 1;      // 테두리 굴곡 깊이(1 = 기본, 클수록 깊음)
-  var DOT_WAIT = 1300;   // 하얘진 뒤 흰 화면으로 머무는 시간 → 그다음 파란 점
+  var DOT_WAIT = 1000;   // 하얘진 뒤 흰 화면으로 머무는 시간 → 그다음 파란 점
   var DOT_MS   = 1000;   // 파란 점이 또렷해지는 시간
   var DOT_R    = 3;      // 파란 점 반지름(px)
+  var SHAPE    = 3;      // 번지는 모양 번호(고정). 다른 숫자로 바꾸면 다른 모양
   var BLUE = '#4790DD', WHITE = '#FFFFFF', NS = 'http://www.w3.org/2000/svg';
 
   var wrap = document.querySelector('.pm-wrap'), fx = document.querySelector('.pm-fx');
@@ -94,7 +95,11 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   }
   function far(c, b){ return Math.max(Math.hypot(c.x, c.y), Math.hypot(b.width - c.x, c.y), Math.hypot(c.x, b.height - c.y), Math.hypot(b.width - c.x, b.height - c.y)); }
   function f(v){ return Math.round(v * 10) / 10; }
-  function rnd(a, b){ return a + Math.random() * (b - a); }
+  /* 매번 같은 모양이 나오도록 정해진 순서의 숫자를 씀 */
+  var rs = 1;
+  function seedRnd(n){ rs = (n * 2654435761) >>> 0 || 1; }
+  function rand(){ rs |= 0; rs = rs + 0x6D2B79F5 | 0; var x = Math.imul(rs ^ rs >>> 15, 1 | rs); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }
+  function rnd(a, b){ return a + rand() * (b - a); }
   /* 점들을 지나는 부드러운 닫힌 곡선 */
   function smooth(pts){
     var n = pts.length, d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
@@ -110,12 +115,13 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 
   /* 테두리 물결: 여러 굵기의 물결이 제각각 다른 속도·방향으로 흐르고, 세기도 계속 바뀜 */
   function newSeed(){
+    seedRnd(window.__pmShape || SHAPE);
     var s = { w: [] };
     /* 크고 부드러운 굴곡만: 큰 물결(2~4)로 전체가 크게 찌그러진 모양
        잔물결은 울퉁불퉁해 보여서 안 씀, 5 이상은 구름처럼 혹이 생겨서 아주 조금만 */
     [[2, .14], [3, .13], [4, .11], [5, .025]].forEach(function(k){
       s.w.push({ k: k[0], a: k[1] * rnd(.75, 1.25), ph: rnd(0, 6.283),
-                 v: (Math.random() < .5 ? -1 : 1) * (k[0] < 10 ? rnd(1.1, 1.9) : rnd(2, 3.4)),   // 흐르는 속도(느긋하게)
+                 v: (rand() < .5 ? -1 : 1) * (k[0] < 10 ? rnd(1.1, 1.9) : rnd(2, 3.4)),   // 흐르는 속도(느긋하게)
                  m: rnd(1.2, 2.4), mp: rnd(0, 6.283) });                                         // 세기가 출렁이는 속도
     });
     return s;
