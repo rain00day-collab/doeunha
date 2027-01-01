@@ -406,6 +406,22 @@
 }
 .oc-char:hover { color: #3a9af3; }
 .oc-char.is-selected { font-weight: 700; }
+/* 굵어져도 옆으로 안 밀리게: 이름마다 굵은 글씨 너비만큼 처음부터 자리를 잡아둠 (List·Prompt 공통).
+   같은 이름을 굵게(::after)·보통(::before, @처럼 보통이 더 넓은 글자 대비) 한 줄씩 높이 0·투명으로 깔아 둬서
+   너비만 차지함. 이름 글자는 JS가 data-label에 복사 */
+.oc-char::before, .oc-char::after {
+  content: attr(data-label);
+  content: attr(data-label) / "";   /* 화면 읽어주는 기능이 이름을 또 읽지 않게 (안 되는 브라우저는 위 줄 사용) */
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.oc-char::before { font-weight: 400; }
+.oc-char::after { font-weight: 700; }
 /* copy: 프롬 목록 버튼과 같은 글씨, 색만 옷 프롬 회색 — 보고 있는 프롬 전체 복사 */
 .oc-copy {
   font-family: inherit;
@@ -1432,6 +1448,7 @@ frontline - 로언, 에드리언<br>
   })();
 
   wrap.querySelectorAll('.oc-char').forEach(function(btn) {
+    btn.setAttribute('data-label', btn.textContent.trim());   // 굵은 글씨 자리 잡기용 (CSS .oc-char::after)
     btn.addEventListener('click', function(e) {
       e.preventDefault();
       var char = btn.dataset.char;
