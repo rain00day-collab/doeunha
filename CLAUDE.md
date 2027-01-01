@@ -105,7 +105,9 @@ OC 페어 소개 페이지. 디자인 이름은 "Boutique".
 - 가로로 제일 긴 두 선(오른쪽 수평선, 왼쪽 아래로 살짝 기운 선)은 아주 길게 그려두고 칸 끝에서 잘려.
 - 디어인포 페이지 설정은 "화면 꽉 채움"으로 써야 화면 가득 보여.
 - 티스토리용 `dearinfo_page_tistory.html`: **직접 고치지 말고** `python3 tistory/make_pulsar_tistory.py`로 만들어.
-  디어인포용과 다른 건 겉 틀(s_t3 등)·메뉴바 숨김·폰 주소창 맞춤(100dvh)뿐이야. 디어인포용을 고치면 같이 다시 만들어서 두 개 다 줘.
+  디어인포용과 다른 건 겉 틀(s_t3 등)·메뉴바 숨김·폰 주소창 맞춤(100dvh)뿐이야.
+  **지금은 티스토리에서 쓰는 중이라 줄 때는 티스토리용만 줘.** 디어인포용은 사용자가 필요하다고 할 때 한 번에 옮기기로 함.
+  (만드는 방식은 그대로: 원본 `dearinfo_page.html`을 gen2.py로 만들고 → make_pulsar_tistory.py로 티스토리용을 만들어. 원본 파일은 레포에만 두고 안 보내.)
   테스트는 `tests/dearmine/tistory_pulsar.js`(tpage.html = 치환 코드를 바꾼 티스토리용).
 - **직접 고치지 말고** `python3 tools/pulsar/gen2.py`로 만들어(선 좌표는 `model2.json`, 움직임은 `fx.js`).
 - 움직임(`fx.js`, 위쪽 숫자로 조절: COVER_MS 속도, WOBBLE 요동 빠르기, WAVY 굴곡 깊이): 별 가운데(보이지 않는 동그라미 `hit-d`/`hit-m`)를 누르면
