@@ -76,9 +76,8 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 .pm-m{display:none;width:min(80%, calc(66vh * 490 / 654));}
 /* 별 가운데 누르는 칸 (보이지 않음) */
 .hit{cursor:pointer;pointer-events:all;}
-/* 마우스 커서: 사용자가 준 그림처럼 흰 삼각형(검정 테두리), 누를 수 있는 곳은 같은 모양 파랑(#4790DD) */
+/* 마우스 커서: 사용자가 준 그림처럼 흰 삼각형(검정 테두리), 누를 수 있는 곳도 똑같이 */
 html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='26' viewBox='0 0 24 26'%3E%3Cpath d='M3 2 L20.5 16.5 L11.7 23 Z' fill='%23fff' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2,auto !important;}
-.hit,.pm-fx .fx-hit,.p-sel,.p-sel *,.p-s1,.p-s1 *,.p-view,.p-view *,.p-bgm-hit{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='26' viewBox='0 0 24 26'%3E%3Cpath d='M3 2 L20.5 16.5 L11.7 23 Z' fill='%234790DD' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2,pointer !important;}
 .pm-wrap,.pm-wrap *{-webkit-tap-highlight-color:transparent;outline:none;}
 /* 글·그림 선택·끌기·복사 막기 */
 .pm-wrap,.pm-wrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}
