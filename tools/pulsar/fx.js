@@ -6,8 +6,9 @@
   var WAVY     = 1;      // 테두리 굴곡 깊이(1 = 기본, 클수록 깊음)
   var DOT_WAIT = 100;    // 하얘진 뒤 흰 화면으로 머무는 시간 → 그다음 파란 점
   var DOT_MS   = 400;    // 파란 점이 또렷해지는 시간
-  var DROP_K   = 3 / 860 * .68;   // 떨어지는 방울 굵기 = 화면 짧은 변 × 이 비율 (모양·길이는 그대로)
-  var DOT_K    = DROP_K * .525; // 파란 점 반지름 = 방울이 떨어질 때 평균 굵기와 같게 (PC 860 높이에서 1.07px. 3px은 방울보다 넓어서 핀처럼 보였음). px로 고정하면 앱 안 브라우저(화면 폭 411)에서 크롬보다 2배 커 보였음
+  var DOT_K    = 3 / 860 * .75 * .9;   // 파란 점 반지름 = 화면 짧은 변 × 이 비율 (PC 2.03px: 2.25px은 크고 1.8px은 PC에서 작다고 해서 사이)
+  var DOT_K_M  = .0038;
+  var DROP_K   = .87 / .75;   // (비율)     // 떨어지는 방울: 점 너비에서 출발해 점의 0.87배까지 살짝만 가늘어짐 (0.75배면 점보다 좁아 핀 같고, 점 그대로면 굵게 떨어지는 것 같다고 함) // 파란 점 반지름 = 방울 머리(.75)와 평균 굵기(.525) 사이 (PC 860 높이에서 1.73px. 3px은 방울보다 넓어서 핀처럼 보였음). px로 고정하면 앱 안 브라우저(화면 폭 411)에서 크롬보다 2배 커 보였음
   var BLINK_MS = 1900;   // 또렷해진 뒤 깜빡이는 한 번(사라졌다 나타남) 시간
   var BLINK_LOW = 0;     // 깜빡일 때 제일 흐려지는 정도(0 = 완전히 사라짐)
   var BLINK_WAIT = 0;    // (안 씀)
@@ -22,7 +23,8 @@
 
   function el(tag, at, parent){ var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; }
   function box(){ return wrap.getBoundingClientRect(); }
-  function dotR(){ var b = box(); return Math.min(b.width, b.height) * DOT_K; }
+  function dotK(W, H){ return H > W ? DOT_K_M : DOT_K; }   // 폰(세로 화면)은 점이 너무 작아 안 보여서 따로: 사용자 폰 크롬에서 괜찮던 크기(화면 폭의 약 0.76%)
+  function dotR(){ var b = box(); return Math.min(b.width, b.height) * dotK(b.width, b.height); }
   /* 별 가운데 = 지금 보이는 그림의 누르는 칸 가운데 */
   function center(){
     var svgs = document.querySelectorAll('svg.pm'), b = box();
@@ -198,7 +200,7 @@
     var ease = function(q){ return q * q * (3 - 2 * q); };
     // 늘어남 → 또륵 떨어져서 바닥 밖으로 빠져나감 → 잠깐 흰 화면 → 아래에서 선이 휙 올라오며 포스터
     var T1 = ST_MS, T2 = T1 + FALL_MS, T4 = T2 + GAP_MS, T5 = T4 + RISE_MS;
-    var tail0 = y0 + H * .2, DOT_R = Math.min(Wd, H) * DROP_K, rD = Math.min(Wd, H) * DOT_K;   // 방울 크기·모양은 예전 그대로 (점만 작아짐)
+    var tail0 = y0 + H * .2, rD = Math.min(Wd, H) * dotK(Wd, H), DOT_R = rD * DROP_K;   // 방울 크기·모양은 예전 그대로 (점만 작아짐)
     if (t < T1) {                                      // 늘어남
       var q = t / T1;
       drip.setAttribute('d', teardrop(x, y0 - rD, y0 + (tail0 - y0) * ease(q), rD + (DOT_R * .75 - rD) * ease(q)));
