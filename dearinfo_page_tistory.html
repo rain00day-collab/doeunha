@@ -444,8 +444,8 @@ html body{line-height:normal !important;}
   function teardrop(x, yTop, yBot, r){   // 위는 둥글고 아래로 가늘어지는 물감 줄기
     var yc = yTop + r, L = Math.max(0, yBot - yc);
     return 'M' + f(x - r) + ' ' + f(yc) + 'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(x + r) + ' ' + f(yc) +
-      'C' + f(x + r) + ' ' + f(yc + L * .28) + ' ' + f(x + .35) + ' ' + f(yc + L * .7) + ' ' + f(x) + ' ' + f(yBot) +
-      'C' + f(x - .35) + ' ' + f(yc + L * .7) + ' ' + f(x - r) + ' ' + f(yc + L * .28) + ' ' + f(x - r) + ' ' + f(yc) + 'Z';
+      'C' + f(x + r) + ' ' + f(yc + L * .5) + ' ' + f(x + r * .3) + ' ' + f(yc + L * .9) + ' ' + f(x) + ' ' + f(yBot) +
+      'C' + f(x - r * .3) + ' ' + f(yc + L * .9) + ' ' + f(x - r) + ' ' + f(yc + L * .5) + ' ' + f(x - r) + ' ' + f(yc) + 'Z';   // 점 너비 그대로 내려오다 끝에서 가늘어짐 (핀 모양 말고 물방울)
   }
   function bell(x, H, hw, h){           // 바닥에 닿아 고이는 종 모양
     if (h < .3 || hw < .3) return '';
@@ -470,14 +470,14 @@ html body{line-height:normal !important;}
     var ease = function(q){ return q * q * (3 - 2 * q); };
     // 늘어남 → 또륵 떨어져서 바닥 밖으로 빠져나감 → 잠깐 흰 화면 → 아래에서 선이 휙 올라오며 포스터
     var T1 = ST_MS, T2 = T1 + FALL_MS, T4 = T2 + GAP_MS, T5 = T4 + RISE_MS;
-    var tail0 = y0 + H * .2, DOT_R = Math.min(Wd, H) * DOT_K;
+    var DOT_R = Math.min(Wd, H) * DOT_K, DROP_L = DOT_R * 14, tail0 = y0 + DROP_L;   // 꼬리 길이는 점 크기에 비례 (너비:길이 ≈ 1:7, 사용자 그림). 화면 높이에 맞추면 폰에서 바늘처럼 가늘고 길어 보였음
     if (t < T1) {                                      // 늘어남
       var q = t / T1;
-      drip.setAttribute('d', teardrop(x, y0 - DOT_R, y0 + (tail0 - y0) * ease(q), DOT_R * (1 - .25 * q)));
+      drip.setAttribute('d', teardrop(x, y0 - DOT_R, y0 + (tail0 - y0) * ease(q), DOT_R));
     } else if (t < T2) {                               // 또륵 떨어져 화면 아래로 빠져나감 (점점 빨라짐)
       var q2 = (t - T1) / FALL_MS, e2 = q2 * q2;
-      var top = (y0 - DOT_R) + (H + 4 - (y0 - DOT_R)) * e2, bot = tail0 + (H * 1.45 - tail0) * e2;
-      drip.setAttribute('d', teardrop(x, top, bot, Math.max(LINE_W / 2, DOT_R * .75 * (1 - q2))));
+      var top = (y0 - DOT_R) + (H + 4 - (y0 - DOT_R)) * e2, bot = top + DOT_R + DROP_L * (1 + 1.5 * e2);
+      drip.setAttribute('d', teardrop(x, top, bot, DOT_R));   // 떨어지는 동안도 점 너비 그대로
     } else if (t < T4) {                               // 잠깐 흰 화면
       drip.setAttribute('d', ''); pool.setAttribute('d', '');
       floor.setAttribute('width', 0);
@@ -616,11 +616,11 @@ html body{line-height:normal !important;}
     if (ct !== clkCt) {
       var est = clkT + (now - clkAt) / 1000 * (bgm.playbackRate || 1);
       // 노래 위치가 새로 바뀐 순간: 바뀐 값이 지금 추정보다 앞서거나 크게 어긋나면(처음·되감기) 그대로 맞춤
-      clkT = (clkCt < 0 || ct > est || est - ct > .35) ? ct : est; clkCt = ct; clkAt = now;
+      clkT = (clkCt < 0 || ct > est || est - ct > 1.2) ? ct : est; clkCt = ct; clkAt = now;
       return clkT;
     }
     if (bgm.paused) return ct;
-    return Math.min(clkT + (now - clkAt) / 1000 * (bgm.playbackRate || 1), ct + .3);
+    return Math.min(clkT + (now - clkAt) / 1000 * (bgm.playbackRate || 1), ct + 1.2);   // 앱 안 브라우저(트위터·카톡)는 0.5~1초마다 바뀌기도 해서 1.2초까지 따라감 (0.3초로 막았더니 원이 늦었음)
   }
   function beatRings(){
     var t = songTime();

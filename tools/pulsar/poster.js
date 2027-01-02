@@ -98,11 +98,11 @@
     if (ct !== clkCt) {
       var est = clkT + (now - clkAt) / 1000 * (bgm.playbackRate || 1);
       // 노래 위치가 새로 바뀐 순간: 바뀐 값이 지금 추정보다 앞서거나 크게 어긋나면(처음·되감기) 그대로 맞춤
-      clkT = (clkCt < 0 || ct > est || est - ct > .35) ? ct : est; clkCt = ct; clkAt = now;
+      clkT = (clkCt < 0 || ct > est || est - ct > 1.2) ? ct : est; clkCt = ct; clkAt = now;
       return clkT;
     }
     if (bgm.paused) return ct;
-    return Math.min(clkT + (now - clkAt) / 1000 * (bgm.playbackRate || 1), ct + .3);
+    return Math.min(clkT + (now - clkAt) / 1000 * (bgm.playbackRate || 1), ct + 1.2);   // 앱 안 브라우저(트위터·카톡)는 0.5~1초마다 바뀌기도 해서 1.2초까지 따라감 (0.3초로 막았더니 원이 늦었음)
   }
   function beatRings(){
     var t = songTime();
