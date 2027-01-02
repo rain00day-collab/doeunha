@@ -3,7 +3,7 @@
    CSS 애니메이션 없이 JS로만. 끝나면 원래 선으로 되돌려 놓음 */
 (function(){
   var DUR_MIN = 1100, DUR_MAX = 1700;   // 선마다 그어지는 시간(이 사이에서 선마다 다르게)
-  var LAST_MS = 2100;                    // 제일 긴 오른쪽 가로선이 완성되는 시간
+  var LAST_MS = 1700;                    // 제일 긴 오른쪽 가로선이 완성되는 시간(다른 선들 끝나는 때와 같이)
   var wrap = document.querySelector('.pm-wrap');
   if (!wrap) return;
   var svgs = [].slice.call(document.querySelectorAll('svg.pm'));
@@ -46,7 +46,7 @@
   dirs.sort(function(a, b){ return a.ang - b.ang; });
   dirs.forEach(function(r){ r.dur = DUR_MIN + (DUR_MAX - DUR_MIN) * rnd(); });
   var right = null; dirs.forEach(function(r){ if (!right || adiff(r.ang, 0) < adiff(right.ang, 0)) right = r; });
-  if (right) right.dur = LAST_MS;                                       // 오른쪽 가로선이 제일 늦게
+  if (right) right.dur = LAST_MS;                                       // 오른쪽 가로선도 다른 선들과 비슷하게 끝남
   pieces.forEach(function(pc){
     var best = dirs[0];
     dirs.forEach(function(r){ if (adiff(r.ang, pc.ang) < adiff(best.ang, pc.ang)) best = r; });

@@ -55,7 +55,27 @@
     sp.style.height = H + 'px';
     pst.classList.toggle('is-scroll', false);
   }
-  window.__pstLayout = lay;
+  /* 지도 원: 큰 별 가운데서 세 줄이 차례로 퍼져 나가 사라지고, 다 가면 다시 세 줄 (JS로만) */
+  var RING_MS = 2600, RING_GAP = 700, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
+  var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
+  function ringStep(now){
+    if (!pst.classList.contains('is-open')) { ringOn = false; return; }
+    var cyc = RING_GAP * (rings.length - 1) + RING_MS + RING_REST, t = (now - ringT0) % cyc;
+    for (var i = 0; i < rings.length; i++) {
+      var q = (t - i * RING_GAP) / RING_MS, el = rings[i];
+      if (q <= 0 || q >= 1) { el.setAttribute('opacity', '0'); continue; }
+      var e = 1 - Math.pow(1 - q, 2.2);                                 // 빠르게 나갔다가 바깥에서 천천히
+      el.setAttribute('r', (RING_MIN + (RING_MAX - RING_MIN) * e).toFixed(1));
+      var a = Math.min(1, q / .12) * (q > .55 ? 1 - (q - .55) / .45 : 1); // 살짝 나타나서 바깥에서 사라짐
+      el.setAttribute('opacity', a.toFixed(3));
+    }
+    requestAnimationFrame(ringStep);
+  }
+  function ringStart(){
+    if (ringOn || !rings.length || !pst.classList.contains('is-open')) return;
+    ringOn = true; ringT0 = performance.now(); requestAnimationFrame(ringStep);
+  }
+  window.__pstLayout = function(){ lay(); ringStart(); };
   window.addEventListener('resize', lay);
   lay();
 })();

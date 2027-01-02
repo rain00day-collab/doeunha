@@ -196,8 +196,8 @@ def build():
     out.append('<path d="%s" stroke="%s" stroke-width="3" fill="none" stroke-linecap="round"/>' % (d, BLUE))
     for z in (Z1, Z2, Z3, Z4):
         out.append('<polygon points="%s" fill="%s"/>' % (pts(z), BLUE))
-    for r in (62, 122, 196):
-        out.append('<circle cx="%s" cy="%s" r="%d" fill="none" stroke="%s" stroke-width="1.3"/>' % (f(c4[0]), f(c4[1]), r, BLUE_C))
+    for r in (62, 122, 196):   # 퍼지는 원 (poster.js가 계속 퍼지게 움직임, 처음 모양은 이 세 줄)
+        out.append('<circle class="p-ring" cx="%s" cy="%s" r="%d" fill="none" stroke="%s" stroke-width="1.3"/>' % (f(c4[0]), f(c4[1]), r, BLUE_C))
 
     # ---- ✶ (여섯 갈래 별) ----
     def star(cx, cy, r):
