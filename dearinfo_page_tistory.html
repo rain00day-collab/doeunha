@@ -426,18 +426,34 @@ html body{line-height:normal !important;}
     return A * (.72 * Math.sin(Math.PI * 2 * x / (W * 1.7) + s * 2.1) + .28 * Math.sin(Math.PI * 2 * x / (W * .85) - s * 1.6 + 1.3));
   }
   function tintAt(top, base, W, H, s){
-    /* 포스터를 한 장 복사해서 그 복사본만 흰색 말고 전부 검정으로(명암 없이) 바꾸고, 그 위에 파랑을 스크린으로 겹침 → 흰 바탕에 우리 파랑 한 색.
-       (예전엔 뒤를 거르는 backdrop-filter를 썼는데 아이폰에서 안 먹어서 전부 하얗게 보였음 → 복사본에 직접 filter: 아이폰도 됨) */
+    /* 포스터를 한 장 복사해서 그 복사본의 색을 흰색 빼고 전부 우리 파랑 한 색으로 칠함(명암 없이) → 물결 모양으로 잘라 위에 얹음.
+       (예전엔 필터(backdrop-filter → filter+스크린 겹침)로 바꿨는데 아이폰에서 하얗게 깨지거나 진한 보라색이 돼서, 필터 없이 색을 직접 바꿈) */
     if (tint && (tint.W !== W || tint.H !== H)) { tint.el.parentNode.removeChild(tint.el); tint = null; }   // 창 크기 바뀌면 새로 복사
     if (!tint) {
-      var wrapT = document.createElement('div'), cl = pst.cloneNode(true), ov = document.createElement('div');
-      [].forEach.call(cl.querySelectorAll('audio,video'), function(a){ a.parentNode.removeChild(a); });
+      var wrapT = document.createElement('div'), cl = pst.cloneNode(true);
+      var src = [pst].concat([].slice.call(pst.querySelectorAll('*'))), dst = [cl].concat([].slice.call(cl.querySelectorAll('*')));
+      var isPaint = function(v){                  // 칠해진 색인지 (흰색·투명·없음이면 그대로 둠)
+        if (!v || v === 'none' || v === 'transparent') return false;
+        var m = v.match(/rgba?\(([^)]+)\)/); if (!m) return v.indexOf('url(') < 0;
+        var c = m[1].split(/[ ,\/]+/).map(parseFloat);
+        if (c.length > 3 && c[3] === 0) return false;
+        return !(c[0] >= 250 && c[1] >= 250 && c[2] >= 250);
+      };
+      for (var i = 0; i < src.length && i < dst.length; i++) {
+        var cs = getComputedStyle(src[i]), st = dst[i].style, tg = src[i].tagName;
+        if (tg === 'AUDIO' || tg === 'VIDEO') { dst[i].parentNode && dst[i].parentNode.removeChild(dst[i]); continue; }
+        if (isPaint(cs.color)) st.setProperty('color', BLUE, 'important');
+        if (isPaint(cs.backgroundColor)) st.setProperty('background-color', BLUE, 'important');
+        ['Top', 'Right', 'Bottom', 'Left'].forEach(function(k){ if (parseFloat(cs['border' + k + 'Width']) > 0 && isPaint(cs['border' + k + 'Color'])) st.setProperty('border-' + k.toLowerCase() + '-color', BLUE, 'important'); });
+        if (isPaint(cs.fill)) { st.setProperty('fill', BLUE, 'important'); st.setProperty('fill-opacity', '1', 'important'); }
+        if (isPaint(cs.stroke)) { st.setProperty('stroke', BLUE, 'important'); st.setProperty('stroke-opacity', '1', 'important'); }
+        if (src[i] !== pst && parseFloat(cs.opacity) > .02 && parseFloat(cs.opacity) < 1) st.setProperty('opacity', '1', 'important');   // 흐린 회색도 같은 파랑으로(명암 없이)
+        if (cs.boxShadow && cs.boxShadow !== 'none') st.setProperty('box-shadow', 'none', 'important');
+      }
       cl.style.clipPath = ''; cl.style.webkitClipPath = '';
       cl.setAttribute('aria-hidden', 'true');
-      cl.style.webkitFilter = cl.style.filter = 'grayscale(1) brightness(.505) contrast(200)';
-      wrapT.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden;isolation:isolate;';
-      ov.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;background:' + BLUE + ';mix-blend-mode:screen;';
-      wrapT.appendChild(cl); wrapT.appendChild(ov); pst.parentNode.appendChild(wrapT);
+      wrapT.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden;';
+      wrapT.appendChild(cl); pst.parentNode.appendChild(wrapT);
       tint = { el: wrapT, W: W, H: H };
     }
     top = Math.max(0, top);
