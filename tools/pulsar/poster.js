@@ -12,7 +12,7 @@
   var MAP_GROW = .3;
   // 폰: 화면 하나에 스크롤 없이 들어가게. 화면이 짧으면 틀 높이를 줄이고(최소 M_MIN), 줄인 만큼 덩어리들을 위로 당김
   var M_H = 1092, M_MIN = 860;
-  var MOVE_M = [['.p-logo', .4], ['.p-intro', .4], ['.p-tab', .4], ['.p-l1', .65], ['.p-l2', .65], ['.p-date', .75], ['.p-hall', .75],
+  var MOVE_M = [['.p-logo', .4], ['.p-intro', .4], ['.p-tab', .45], ['.p-l1', .7], ['.p-l2', .7], ['.p-date', .7], ['.p-hall', .7],
                 ['.p-s1', 1], ['.p-s2', 1], ['.p-s3', 1], ['.p-s4', 1], ['.p-t1', 1]];            // 지도가 넓어지는 비율 (소개글 오른쪽 끝도 지도 따라감)
   function q(s){ return cv.querySelector(s); }
   function lay(){

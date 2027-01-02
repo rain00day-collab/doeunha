@@ -7,6 +7,8 @@
   var DOT_WAIT = 100;    // 하얘진 뒤 흰 화면으로 머무는 시간 → 그다음 파란 점
   var DOT_MS   = 1000;   // 파란 점이 또렷해지는 시간
   var DOT_R    = 3;      // 파란 점 반지름(px)
+  var BLINK_MS = 1800;   // 또렷해진 뒤 깜빡이는 한 번(사라졌다 나타남) 시간
+  var BLINK_LOW = .12;   // 깜빡일 때 제일 흐려지는 정도(0 = 완전히 사라짐)
   var SHAPE    = 3;      // 번지는 모양 번호(고정). 다른 숫자로 바꾸면 다른 모양
   var BLUE = '#4790DD', WHITE = '#FFFFFF', NS = 'http://www.w3.org/2000/svg';
 
@@ -108,7 +110,14 @@
     dot.setAttribute('r', (DOT_R * (.35 + .65 * g)).toFixed(2));
     dot.setAttribute('opacity', (appear * appear * (3 - 2 * appear)).toFixed(3));
     dotHit.setAttribute('cx', f(c.x)); dotHit.setAttribute('cy', f(c.y));
-    if (appear >= 1) { state = 'rest'; stopLoop(); }
+    if (appear >= 1) { state = 'rest'; restT = now; }
+  }
+  /* 또렷해진 뒤: 부드럽게 사라졌다 나타났다 깜빡깜빡 */
+  var restT = 0;
+  function drawRest(now){
+    var k = ((now - restT) % BLINK_MS) / BLINK_MS;
+    var v = .5 + .5 * Math.cos(k * Math.PI * 2);                          // 1 → 0 → 1 부드럽게
+    dot.setAttribute('opacity', (BLINK_LOW + (1 - BLINK_LOW) * v).toFixed(3));
   }
   /* ---- 3. 파란 점 누르면: 물감 방울처럼 또륵 떨어져 → 바닥에 선으로 쫙 → 잠깐 머물다 → 휙 올라가며 포스터 ---- */
   var ST_MS    = 200;    // 점이 아래로 늘어나는 시간
@@ -181,8 +190,9 @@
     raf = requestAnimationFrame(function tick(now){
       if (state === 'cover') drawCover(now);
       else if (state === 'dot') drawDot(now);
+      else if (state === 'rest') drawRest(now);
       else if (state === 'drop') drawDrop(now);
-      if (state === 'cover' || state === 'dot' || state === 'drop') raf = requestAnimationFrame(tick);
+      if (state === 'cover' || state === 'dot' || state === 'rest' || state === 'drop') raf = requestAnimationFrame(tick);
     });
   }
   function stopLoop(){ cancelAnimationFrame(raf); }

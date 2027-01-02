@@ -153,8 +153,8 @@ def build():
     css.append(M + '.p-logo{left:45px;top:420px;}')
     css.append(M + '.p-intro{right:45px;top:423px;width:236px;}')
     css.append(M + '.p-tab{left:45px;top:492px;}')
-    css.append(M + '.p-l1{left:45px;top:628px;}')
-    css.append(M + '.p-l2{left:45px;top:745px;}')
+    css.append(M + '.p-l1{left:45px;top:652px;}')
+    css.append(M + '.p-l2{left:45px;top:753px;}')
     css.append(M + '.p-date{left:44px;top:826px;}')
     css.append(M + '.p-hall{left:44px;top:876px;}')
     for i, (svg, w, L) in enumerate(signs):
@@ -184,7 +184,7 @@ def build():
 .p-list{list-style:none;font-size:9.4px;line-height:10.6px;font-weight:300;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
 .p-list b{font-weight:400;color:#A8A8A8;}
 .p-tab{width:17px;height:70px;background:__BLUE__;display:flex;align-items:center;justify-content:center;}
-.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.42em;padding-left:.42em;}
+.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.62em;padding-left:.62em;}
 .pst[data-l=m] .p-tab{width:14px;height:68px;}
 .p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
 '''.replace('__FONT__', FONT).replace('__BLUE__', BLUE)
