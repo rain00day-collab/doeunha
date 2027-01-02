@@ -36,7 +36,7 @@
     cv.style.height = ch + 'px';
     for (var k = 0; k < MOVE_M.length; k++) { var e2 = q(MOVE_M[k][0]); if (e2) e2.style.marginTop = m ? (pad - sh * MOVE_M[k][1]) + 'px' : ''; }
     // 폰이 짧을수록 표지판 묶음을 오른쪽 아래 기준으로 살짝 줄임(소개글·날짜와 안 겹치게)
-    var sf = m ? 1 - .27 * Math.min(1, sh / (M_H - M_MIN)) : 1, ax = 461, ay = 1062 - sh + pad;
+    var sf = m ? .88 - .26 * Math.min(1, sh / (M_H - M_MIN)) : 1, ax = 461, ay = 1062 - sh + pad;
     ['.p-s1', '.p-s2', '.p-s3', '.p-s4', '.p-t1'].forEach(function(sel){
       var e3 = q(sel); if (!e3) return;
       if (sf === 1) { e3.style.transform = ''; return; }
