@@ -136,8 +136,8 @@
      ① 포스터가 화면 위로 완전히 올라가 흰 바탕만 남음 → 잠깐 쉼 → ② 파란 종이가 한 장 팔랑… 또 한 장 팔랑… 팔랑팔랑 우르르 쌓여 화면을 다 덮음
      → 잠깐 쉼 → ③ 쿠당탕 흔들림(가장자리로 흰색이 비침) → ④ 옆에서 흰 말풍선 → ⑤ 파란 바탕이 말풍선째 위로 걷히며 포스터로 돌아옴
      종이 모양·자리는 매번 같음(SEED). 크기·위치는 화면 짧은 변 기준 비율 */
-  var OOPS = { UP_MS0: 1100, WAIT1: 300, GAPS: [1150, 700, 460, 340], GAP_K: .88, GAP_MIN: 70, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 1.75, SECOND_K: 1.5,
-               WAIT2: 700, SHAKE_MS: 650, WAIT3: 1000, BUB_MS: 600, HOLD_MS: 1400, IN_MS: 560, UP_MS: 1200, SEED: 7,
+  var OOPS = { UP_MS0: 1100, WAIT1: 300, GAPS: [2100, 700, 460, 340], GAP_K: .88, GAP_MIN: 70, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 2.3, SECOND_K: 1.5,
+               WAIT2: 700, SHAKE_MS: 650, WAIT3: 1000, BUB_MS: 380, HOLD_MS: 1400, IN_MS: 300, UP_MS: 1200, SEED: 7,
                TEXT: ['Sorry,', 'not open yet!'] };
   var SVGNS = 'http://www.w3.org/2000/svg', BLUE_P = '#4790DD';
   var oops = document.createElement('div');
