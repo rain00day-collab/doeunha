@@ -182,9 +182,10 @@ def build():
 .pst-c{position:absolute;left:0;top:0;width:1200px;height:848px;transform-origin:0 0;font-family:__FONT__;color:#111;}
 .pst[data-l=m] .pst-c{width:506px;height:1092px;}
 .pst .p{position:absolute;margin:0;padding:0;}
-.p-logo{display:flex;align-items:center;gap:6px;color:#BDBDBD;font-weight:700;font-size:19.4px;line-height:16px;letter-spacing:.046em;}
-.p-dots{display:flex;flex-direction:column;gap:3.6px;}
-.p-dots i{display:block;width:5px;height:5px;border-radius:50%;background:#BDBDBD;}
+.p-logo{display:flex;align-items:center;gap:5px;color:#BDBDBD;font-weight:800;font-size:18.4px;line-height:15px;letter-spacing:.02em;}
+.p-logo-t{display:block;transform:scale(1.04,.84);transform-origin:left center;margin-right:3px;}   /* 굵게, 위아래로 눌러 가로로 납작하게, 자간 살짝 좁게 */
+.p-dots{display:flex;flex-direction:column;gap:2.9px;}
+.p-dots i{display:block;width:4.3px;height:4.3px;border-radius:50%;background:#BDBDBD;}
 .p-intro{text-align:right;}
 .p-intro h3{margin:0 0 8px;font-size:13.4px;line-height:16px;font-weight:600;letter-spacing:0;}
 .p-intro p{margin:0 0 11px;font-size:8.45px;line-height:11.3px;font-weight:400;letter-spacing:.027em;color:#222;}
