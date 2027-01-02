@@ -75,21 +75,32 @@
     return best + 6;
   }
   var Q = screenQuad();
-  dirs.forEach(function(r){ r.reach = Math.min(r.far, exitDist(Q, r.ang)); });
-  var t0 = performance.now();
+  dirs.forEach(function(r){ r.reach = Math.min(r.far, exitDist(Q, r.ang)); r.base = 0; r.e0 = 0; });
+  var t0 = performance.now(), running = true;
   function ease(p){ return 1 - Math.pow(1 - p, 2.4); }                  // 가운데서 빠르게 출발해 끝에서 살짝 느려짐
+  function tipR(r, p){ var e = ease(p); return r.e0 >= 1 ? r.reach : r.base + (r.reach - r.base) * (e - r.e0) / (1 - r.e0); }
+  // 그어지는 도중에 창 크기가 바뀌면: 새 화면 끝까지 닿도록 남은 거리를 다시 재서, 지금 선 끝에서 끊김 없이 이어서 그음
+  window.addEventListener('resize', function(){
+    if (!running) return;
+    var q = screenQuad(), p0 = performance.now() - t0;
+    dirs.forEach(function(r){
+      var p = Math.min(1, p0 / r.dur), cur = tipR(r, p);
+      r.base = cur; r.e0 = ease(p); r.reach = Math.max(cur, Math.min(r.far, exitDist(q, r.ang)));
+    });
+  });
   function step(now){
     var t = now - t0, done = true;
     for (var i = 0; i < pieces.length; i++) {
       var pc = pieces[i], r = pc.ray, p = Math.min(1, t / r.dur);
       if (p < 1) done = false;
-      var R = r.reach * ease(p);
+      var R = tipR(r, p);
       var shown = Math.max(0, Math.min(pc.len, R - pc.a));
       if (p >= 1) shown = pc.len;
       pc.e.setAttribute('stroke-dashoffset', (pc.len - shown).toFixed(2));
     }
     if (!done) { requestAnimationFrame(step); return; }
     // 원래 선으로 바꿔 끼우면 PC에서 선이 '뚝' 얇아져 보여서, 그어진 조각들을 그대로 둠
+    running = false;
     pieces.forEach(function(pc){ pc.e.setAttribute('stroke-dashoffset', '0'); });
     wrap.classList.remove('is-intro');
   }
