@@ -24,6 +24,7 @@ LIST2 = ['Modern Design', 'Contemoporary BRB', 'Paid Off Abstract', 'Portrait Ex
 TAB = '30'
 # 소개글 속 '선택된 것처럼' 보이는 글 (아이폰 글 선택 모양, 누르면 링크)
 BGM_SRC = 'https://raw.githubusercontent.com/rain00day-collab/doeunha/claude/oc-pair-intro-page-me3cjz/assets/serenade-inst.mp3'   # 지도 가운데 네모 누르면 나오는 브금
+VIEW_LINK = 'https://youtu.be/hGqYdubpcCM?si=8OkSQi_m4EgmZEFh'
 SEL_TEXT = 'layers of pigment,'
 SEL_LINK = 'https://x.com/orcuspace?s=20'
 SEL_HTML = ('<a class="p-sel" href="%s" target="_blank" rel="noopener">'
@@ -62,8 +63,10 @@ def strip(cells):
     for kind, val, w in cells:
         cy = y0 + T / 2
         if kind == 'exit':
+            g.append('<a class="p-view" href="%s" target="_blank" rel="noopener">' % VIEW_LINK)   # View 칸 누르면 유튜브 새 창
             g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#A8A8A8"/>' % (x, y0, w, T))
             g.append('<text x="%s" y="%s" font-size="33" font-weight="700" fill="#FFFFFF" font-family="%s">%s</text>' % (f(x + 5), f(y0 + 35), SFONT, val))
+            g.append('</a>')
         else:
             g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#FFFFFF" stroke="#B3B3B3" stroke-width=".8"/>' % (x, y0, w, T))
         if kind == 'arrow':
@@ -197,6 +200,7 @@ def build():
 .p-map{overflow:hidden;background:#D3D3D3;}
 .p-map svg{display:block;width:100%;height:100%;}
 .p-ring,.p-star{pointer-events:none;}
+.p-view{cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .p-bgm-hit{cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .p-star{transition:fill .9s cubic-bezier(.45,0,.55,1);}   /* 하양↔검정 천천히 부드럽게 */
 .p-bgm-on .p-star{fill:#fff;}
