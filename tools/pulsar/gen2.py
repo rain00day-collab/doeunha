@@ -77,6 +77,8 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 /* 별 가운데 누르는 칸 (보이지 않음) */
 .hit{cursor:pointer;pointer-events:all;}
 .pm-wrap,.pm-wrap *{-webkit-tap-highlight-color:transparent;outline:none;}
+/* 글·그림 선택·끌기·복사 막기 */
+.pm-wrap,.pm-wrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}
 .pm-d .hit-m,.pm-m .hit-d{display:none;}
 /* 하얗게 덮는 층 · 파란 점 · 맥박 원 */
 .pm-fx{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;}
@@ -102,6 +104,8 @@ __PHTML__
 /* 스크롤 막기: 휠 · 터치로 밀기 · 스크롤 키 */
 (function(){
   var o={passive:false};
+  /* 글·그림 선택·끌기·복사·오른쪽 클릭 메뉴 막기 */
+  ['selectstart','dragstart','copy','cut','contextmenu'].forEach(function(n){ document.addEventListener(n, function(e){ e.preventDefault(); }, true); });
   function stop(e){ var t=e.target; if(t&&t.closest&&t.closest('.pst.is-scroll')) return; if(e.cancelable) e.preventDefault(); }   /* 포스터를 위아래로 볼 때만 허용 */
   ['wheel','mousewheel','DOMMouseScroll','touchmove'].forEach(function(t){
     window.addEventListener(t,stop,o); document.addEventListener(t,stop,o);
