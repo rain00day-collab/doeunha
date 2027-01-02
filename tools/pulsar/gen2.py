@@ -124,6 +124,6 @@ __PJS__
 </script>
 </body>
 </html>
-'''.replace('__INTRO__',open('intro.js').read().strip()).replace('__FX__',open('fx.js').read().strip()).replace('__PJS__',open('poster.js').read().strip()).replace('__PCSS__',PCSS).replace('__PHTML__',PHTML).replace('__ART__',art).replace('__MV__',MVCSS)
+'''.replace('__INTRO__',open('intro.js').read().strip()).replace('__FX__',open('fx.js').read().strip()).replace('__PJS__',open('poster.js').read().strip().replace('__BEATS__',open('beats.json').read().strip())).replace('__PCSS__',PCSS).replace('__PHTML__',PHTML).replace('__ART__',art).replace('__MV__',MVCSS)
 open('../../dearinfo_page.html','w').write(html)
 print(len(html))

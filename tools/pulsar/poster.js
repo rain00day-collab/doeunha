@@ -59,13 +59,32 @@
      RING_DELAY: 줄마다 늦게 출발하는 시간(ms), RING_SPREAD: 끝에서 줄 사이 간격 */
   var RING_MS = 2200, RING_DELAY = 170, RING_REST = 200, RING_MAX = 210, RING_MIN = 8, RING_SPREAD = 14;
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0, ringVis = 1, ringHid = false;
-  var mapEl = pst.querySelector('.p-map');
+  var mapEl = pst.querySelector('.p-map'), bgm = pst.querySelector('.p-bgm');
+  /* 브금 나오는 동안엔 노래 박자에 맞춰 원이 한 줄씩만 나옴: 박자마다 한 줄이 태어나서 다음 박자 전에 사라짐.
+     매번 똑같은 시간·모양으로 일정하게(변화 없이). BEATS: 노래의 박자 자리(초), beats.py로 찾음 */
+  var BEATS = __BEATS__, BEAT_LEN = .7, beatK = 0, beatVis = 0;
+  function beatRings(){
+    var t = bgm.currentTime;
+    if (beatK >= BEATS.length || BEATS[beatK] > t) beatK = 0;             // 노래가 처음으로 돌아가면 다시 찾기
+    while (beatK + 1 < BEATS.length && BEATS[beatK + 1] <= t) beatK++;
+    for (var i = 1; i < rings.length; i++) rings[i].setAttribute('opacity', '0');
+    var el = rings[0], q = BEATS[beatK] <= t ? (t - BEATS[beatK]) / BEAT_LEN : 1;
+    if (q >= 1) { el.setAttribute('opacity', '0'); return; }
+    el.setAttribute('r', (RING_MIN + (RING_MAX - RING_MIN) * q).toFixed(1));   // 같은 속도로 일정하게 퍼짐
+    var a = Math.min(1, q / .08) * (q > .4 ? 1 - (q - .4) / .6 : 1);
+    el.setAttribute('opacity', (a * beatVis).toFixed(3));
+  }
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
-    // 브금 나오는 동안엔 원을 살짝 흐리며 감추고, 끄면 처음(가운데)부터 다시
-    var bgmOn = mapEl && mapEl.classList.contains('p-bgm-on');
-    if (bgmOn) { ringVis = Math.max(0, ringVis - 1 / 18); ringHid = ringVis === 0; }
-    else if (ringHid) { ringHid = false; ringVis = 1; ringT0 = now; }
+    var bgmOn = mapEl && mapEl.classList.contains('p-bgm-on') && bgm && !bgm.paused;
+    // 브금 켜면: 평소 원을 0.3초 흐리며 감추고 → 박자 원으로. 끄면: 박자 원 감추고 평소 원을 가운데부터 다시
+    if (bgmOn) {
+      if (ringVis > 0) { ringVis = Math.max(0, ringVis - 1 / 18); ringHid = ringVis === 0; }
+      else { beatVis = Math.min(1, beatVis + 1 / 18); beatRings(); requestAnimationFrame(ringStep); return; }
+    } else if (ringHid) {
+      if (beatVis > 0) { beatVis = Math.max(0, beatVis - 1 / 18); if (bgm) beatRings(); requestAnimationFrame(ringStep); return; }
+      ringHid = false; ringVis = 1; ringT0 = now;
+    }
     var cyc = RING_MS + RING_DELAY * (rings.length - 1) + RING_REST, t = (now - ringT0) % cyc;
     for (var i = 0; i < rings.length; i++) {
       var el = rings[i], q = (t - i * RING_DELAY) / RING_MS;             // 줄마다 0.17초씩 늦게 출발하고, 사라지는 것도 같은 박자로 바깥부터 차례로
@@ -85,7 +104,7 @@
   }
   /* 브금: 지도 가운데 파란 네모를 누르면 켜지고(별 하양) 다시 누르면 꺼짐(별 검정), 켜져 있는 동안 계속 반복 */
   var BGM_VOL = .18;   // 기본 소리 크기 (0~1)
-  var bgm = pst.querySelector('.p-bgm'), bgmHit = pst.querySelector('.p-bgm-hit');
+  var bgmHit = pst.querySelector('.p-bgm-hit');
   if (bgm && bgmHit) {
     bgm.volume = BGM_VOL;
     var bgmSet = function(on){ mapEl.classList.toggle('p-bgm-on', on); };
