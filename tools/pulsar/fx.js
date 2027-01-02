@@ -153,17 +153,25 @@
     return A * (.72 * Math.sin(Math.PI * 2 * x / (W * 1.7) + s * 2.1) + .28 * Math.sin(Math.PI * 2 * x / (W * .85) - s * 1.6 + 1.3));
   }
   function tintAt(top, base, W, H, s){
-    if (!tint) {                                  // 흰색 말고는 전부 검정으로(명암 없이) 바꾸고 그 위에 파랑을 스크린으로 → 흰 바탕에 우리 파랑 한 색
-      tint = [document.createElement('div'), document.createElement('div')];
-      tint[0].style.cssText = 'position:absolute;left:0;width:100%;top:0;height:100%;z-index:3;pointer-events:none;-webkit-backdrop-filter:grayscale(1) brightness(.505) contrast(200);backdrop-filter:grayscale(1) brightness(.505) contrast(200);';
-      tint[1].style.cssText = 'position:absolute;left:0;width:100%;top:0;height:100%;z-index:3;pointer-events:none;background:' + BLUE + ';mix-blend-mode:screen;';
-      pst.parentNode.appendChild(tint[0]); pst.parentNode.appendChild(tint[1]);
+    /* 포스터를 한 장 복사해서 그 복사본만 흰색 말고 전부 검정으로(명암 없이) 바꾸고, 그 위에 파랑을 스크린으로 겹침 → 흰 바탕에 우리 파랑 한 색.
+       (예전엔 뒤를 거르는 backdrop-filter를 썼는데 아이폰에서 안 먹어서 전부 하얗게 보였음 → 복사본에 직접 filter: 아이폰도 됨) */
+    if (tint && (tint.W !== W || tint.H !== H)) { tint.el.parentNode.removeChild(tint.el); tint = null; }   // 창 크기 바뀌면 새로 복사
+    if (!tint) {
+      var wrapT = document.createElement('div'), cl = pst.cloneNode(true), ov = document.createElement('div');
+      [].forEach.call(cl.querySelectorAll('audio,video'), function(a){ a.parentNode.removeChild(a); });
+      cl.style.clipPath = ''; cl.style.webkitClipPath = '';
+      cl.setAttribute('aria-hidden', 'true');
+      cl.style.webkitFilter = cl.style.filter = 'grayscale(1) brightness(.505) contrast(200)';
+      wrapT.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden;isolation:isolate;';
+      ov.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;background:' + BLUE + ';mix-blend-mode:screen;';
+      wrapT.appendChild(cl); wrapT.appendChild(ov); pst.parentNode.appendChild(wrapT);
+      tint = { el: wrapT, W: W, H: H };
     }
     top = Math.max(0, top);
     var A = Math.min(W, H) * WAVE_A, pts = ['0px ' + top.toFixed(1) + 'px', W.toFixed(1) + 'px ' + top.toFixed(1) + 'px'];
     for (var i = 32; i >= 0; i--) { var x = W * i / 32; pts.push(x.toFixed(1) + 'px ' + Math.max(top, base + waveAt(x, W, A, s)).toFixed(1) + 'px'); }
     var cp = 'polygon(' + pts.join(',') + ')';
-    tint.forEach(function(e){ e.style.clipPath = cp; e.style.webkitClipPath = cp; });
+    tint.el.style.clipPath = cp; tint.el.style.webkitClipPath = cp;
   }
   function edgeY(t, T4, H, W){                   // 물결 경계 가운데 높이: 빠르게 출발해 갈수록 느려짐, 선보다 앞서지는 않음(선 바로 뒤에 붙어 따라감)
     var A = Math.min(W, H) * WAVE_A, q = Math.max(0, Math.min(1, (t - T4 - EDGE_WAIT) / EDGE_MS)), e = 1 - Math.pow(1 - q, 1.7);
@@ -221,7 +229,7 @@
       tintAt(0, edgeY(t, T4, H, Wd), Wd, H, (t - T4) / 1000);
     } else {
       setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = '';
-      if (tint) { tint.forEach(function(e){ e.parentNode.removeChild(e); }); tint = null; }
+      if (tint) { tint.el.parentNode.removeChild(tint.el); tint = null; }
       while (gDot.firstChild) gDot.removeChild(gDot.firstChild);
       state = 'poster'; stopLoop();
     }
