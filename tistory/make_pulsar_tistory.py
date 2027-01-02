@@ -13,6 +13,10 @@ src = (ROOT / 'dearinfo_page.html').read_text(encoding='utf-8')
 style = re.search(r'<style>([\s\S]*?)</style>', src).group(1)
 body = re.search(r'<body>([\s\S]*?)</body>', src).group(1)
 
+# 글꼴 불러오기(@import)는 CSS 맨 앞에 있어야 해서 티스토리 전용 CSS보다 먼저 둠
+imports = ''.join(re.findall(r'@import[^;]+;\n?', style))
+style = re.sub(r'@import[^;]+;\n?', '', style)
+
 for s in (style, body):
     if re.search(r'</?(html|head|body)\b', s, re.I):
         sys.exit('본문에 html/head/body 태그 모양이 있어서 티스토리에서 깨져요')
@@ -24,7 +28,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[##_title_##]</title>
 <style>
-/* ===== 티스토리 전용 ===== */
+__IMPORTS__/* ===== 티스토리 전용 ===== */
 /* 티스토리가 오른쪽 위에 붙이는 메뉴바 숨김 (보이게 하려면 이 줄 지우기) */
 #menubar { display: none !important; }
 /* ===== 여기부터 디어인포용과 같음 ===== */
@@ -44,6 +48,6 @@ FOOT = """</s_t3>
 </html>
 """
 
-out = HEAD + style.strip('\n') + MID + body.strip('\n') + '\n' + FOOT
+out = HEAD.replace('__IMPORTS__', imports) + style.strip('\n') + MID + body.strip('\n') + '\n' + FOOT
 (ROOT / 'dearinfo_page_tistory.html').write_text(out, encoding='utf-8')
 print('만듦:', ROOT / 'dearinfo_page_tistory.html', len(out))

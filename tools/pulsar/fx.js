@@ -110,14 +110,79 @@
     dotHit.setAttribute('cx', f(c.x)); dotHit.setAttribute('cy', f(c.y));
     if (appear >= 1) { state = 'rest'; stopLoop(); }
   }
-  function openPoster(){ /* 다음 단계: 포스터 띄우기 */ }
+  /* ---- 3. 파란 점 누르면: 물감 방울처럼 또륵 떨어져 → 바닥에 선으로 쫙 → 잠깐 머물다 → 휙 올라가며 포스터 ---- */
+  var ST_MS    = 200;    // 점이 아래로 늘어나는 시간
+  var FALL_MS  = 230;    // 떨어지는 시간
+  var SPL_MS   = 300;    // 바닥에 닿아 퍼지는 시간
+  var HOLD_MS  = 320;    // 바닥에 선으로 머무는 시간
+  var RISE_MS  = 700;    // 선이 위로 올라가는 시간
+  var LINE_W   = 1.4;    // 선 굵기(px)
+  var drip, pool, floor, pst, dropC;
+  function teardrop(x, yTop, yBot, r){   // 위는 둥글고 아래로 가늘어지는 물감 줄기
+    var yc = yTop + r, L = Math.max(0, yBot - yc);
+    return 'M' + f(x - r) + ' ' + f(yc) + 'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(x + r) + ' ' + f(yc) +
+      'C' + f(x + r) + ' ' + f(yc + L * .28) + ' ' + f(x + .35) + ' ' + f(yc + L * .7) + ' ' + f(x) + ' ' + f(yBot) +
+      'C' + f(x - .35) + ' ' + f(yc + L * .7) + ' ' + f(x - r) + ' ' + f(yc + L * .28) + ' ' + f(x - r) + ' ' + f(yc) + 'Z';
+  }
+  function bell(x, H, hw, h){           // 바닥에 닿아 고이는 종 모양
+    if (h < .3 || hw < .3) return '';
+    var s = hw / 5.5, d = 'M' + f(x - hw) + ' ' + f(H);
+    for (var i = 0; i <= 28; i++) { var u = -hw + 2 * hw * i / 28; d += 'L' + f(x + u) + ' ' + f(H - h * (1 / (1 + (u / s) * (u / s)) - 1 / (1 + 30.25))); }
+    return d + 'L' + f(x + hw) + ' ' + f(H) + 'Z';
+  }
+  function setClip(y){ var v = 'inset(' + Math.max(0, y).toFixed(1) + 'px 0 0 0)'; pst.style.clipPath = v; pst.style.webkitClipPath = v; }
+  function openPoster(){
+    if (state !== 'rest') return;
+    pst = document.querySelector('.pst'); if (!pst) return;
+    dropC = center();
+    dot.parentNode.removeChild(dot); dotHit.parentNode.removeChild(dotHit);
+    drip = el('path', { fill: BLUE }, gDot); pool = el('path', { fill: BLUE }, gDot);
+    floor = el('rect', { fill: BLUE, x: 0, y: 0, width: 0, height: LINE_W }, gDot);
+    setClip(1e5); pst.classList.add('is-open'); wrap.classList.add('is-poster');
+    if (window.__pstLayout) window.__pstLayout();
+    state = 'drop'; t0 = performance.now(); loop();
+  }
+  function drawDrop(now){
+    var b = box(), Wd = b.width, H = b.height, x = dropC.x, y0 = dropC.y, t = now - t0;
+    var ease = function(q){ return q * q * (3 - 2 * q); };
+    var T1 = ST_MS, T2 = T1 + FALL_MS, T3 = T2 + SPL_MS, T4 = T3 + HOLD_MS, T5 = T4 + RISE_MS;
+    var lineTop = H * .66, tail0 = y0 + H * .2;
+    if (t < T1) {                                      // 늘어남
+      var q = t / T1;
+      drip.setAttribute('d', teardrop(x, y0 - DOT_R, y0 + (tail0 - y0) * ease(q), DOT_R * (1 - .25 * q)));
+    } else if (t < T2) {                               // 또륵 떨어짐 (점점 빨라짐)
+      var q2 = (t - T1) / FALL_MS, e2 = q2 * q2;
+      var top = (y0 - DOT_R) + (lineTop - (y0 - DOT_R)) * e2, bot = tail0 + (H - tail0) * e2;
+      drip.setAttribute('d', teardrop(x, top, bot, Math.max(LINE_W / 2, DOT_R * .75 * (1 - q2))));
+    } else if (t < T3) {                               // 바닥에 닿아 고였다가 양옆으로 쫙
+      var q3 = (t - T2) / SPL_MS;
+      var lt = lineTop + (H - lineTop) * Math.pow(q3, 1.6);
+      drip.setAttribute('d', 'M' + f(x - LINE_W / 2) + ' ' + f(lt) + 'H' + f(x + LINE_W / 2) + 'V' + f(H) + 'H' + f(x - LINE_W / 2) + 'Z');
+      pool.setAttribute('d', bell(x, H, 10 + 16 * q3, H * .075 * Math.sin(Math.PI * Math.min(1, q3 * 1.1))));
+      var sq = Math.max(0, Math.min(1, (q3 - .12) / .7)), hl = Math.max(Wd, 10) * (1 - Math.pow(1 - sq, 3));
+      floor.setAttribute('x', f(x - hl)); floor.setAttribute('width', f(hl * 2)); floor.setAttribute('y', f(H - LINE_W));
+    } else if (t < T4) {                               // 바닥에 잠깐 머묾
+      drip.setAttribute('d', ''); pool.setAttribute('d', '');
+      floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(H - LINE_W));
+    } else if (t < T5) {                               // 관성처럼 천천히 출발 → 휙 → 위에서 살짝 늦춤
+      var q5 = (t - T4) / RISE_MS, e5 = q5 < .5 ? 4 * q5 * q5 * q5 : 1 - Math.pow(-2 * q5 + 2, 3) / 2;
+      var y = (H - LINE_W) - (H + 2) * e5;
+      floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(y));
+      setClip(y + LINE_W);
+    } else {
+      setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = '';
+      while (gDot.firstChild) gDot.removeChild(gDot.firstChild);
+      state = 'poster'; stopLoop();
+    }
+  }
 
   function loop(){
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(function tick(now){
       if (state === 'cover') drawCover(now);
       else if (state === 'dot') drawDot(now);
-      if (state === 'cover' || state === 'dot') raf = requestAnimationFrame(tick);
+      else if (state === 'drop') drawDrop(now);
+      if (state === 'cover' || state === 'dot' || state === 'drop') raf = requestAnimationFrame(tick);
     });
   }
   function stopLoop(){ cancelAnimationFrame(raf); }

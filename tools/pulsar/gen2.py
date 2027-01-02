@@ -1,4 +1,5 @@
 import json, os
+import poster
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 M=json.load(open('model2.json'))
 def f(v): return ('%.2f'%v).rstrip('0').rstrip('.')
@@ -44,6 +45,7 @@ for m in M:
   for t in m['k']: T.append(tick(px,py,dx,dy,t,h))
 art='<g fill="none" stroke="#FFFFFF" stroke-linecap="butt">'+grp(L,T)+extra+'</g>'+'<circle class="hit hit-d" cx="180.32" cy="239.41" r="32" fill="transparent"/><circle class="hit hit-m" cx="180.32" cy="239.41" r="52" fill="transparent"/>'
 MVCSS='.x-mv52{transform:translate(%spx,%spx);}.x-mv301{transform:translate(%spx,%spx);}'%(f(mv['52'][0]),f(mv['52'][1]),f(mv['301'][0]),f(mv['301'][1]))
+PCSS,PHTML=poster.build()
 html='''<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -51,6 +53,7 @@ html='''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pulsar</title>
 <style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
 html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behavior:none;}
 /* 그림 칸: 화면 높이만큼. 그림은 사진 비율 그대로, 위아래 여유를 두고 가운데 (스크립트 없이 브라우저가 바로 늘리고 줄임) */
 .pm-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100vh;background:#4790DD;overflow:hidden;touch-action:none;overscroll-behavior:none;}
@@ -76,7 +79,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 .pm-wrap,.pm-wrap *{-webkit-tap-highlight-color:transparent;outline:none;}
 .pm-d .hit-m,.pm-m .hit-d{display:none;}
 /* 하얗게 덮는 층 · 파란 점 · 맥박 원 */
-.pm-fx{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+.pm-fx{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;}
 .pm-fx .fx-hit{pointer-events:all;cursor:pointer;}
 .pm-wrap.is-white{background:#FFFFFF;}
 .pm-wrap.is-white .pm{visibility:hidden;}
@@ -86,19 +89,20 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   .pm-d{display:none;}
   .pm-m{display:block;}
 }
-</style>
+__PCSS__</style>
 </head>
 <body>
 <div class="pm-wrap">
 <svg class="pm pm-d" viewBox="0 0 654 490" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">__ART__</svg>
 <svg class="pm pm-m" viewBox="0 0 490 654" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(490 0) rotate(90)">__ART__</g></svg>
 <svg class="pm-fx" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="fx-blob"></g><g class="fx-dot"></g></svg>
+__PHTML__
 </div>
 <script>
 /* 스크롤 막기: 휠 · 터치로 밀기 · 스크롤 키 */
 (function(){
   var o={passive:false};
-  function stop(e){ if(e.cancelable) e.preventDefault(); }
+  function stop(e){ var t=e.target; if(t&&t.closest&&t.closest('.pst.is-scroll')) return; if(e.cancelable) e.preventDefault(); }   /* 포스터를 위아래로 볼 때만 허용 */
   ['wheel','mousewheel','DOMMouseScroll','touchmove'].forEach(function(t){
     window.addEventListener(t,stop,o); document.addEventListener(t,stop,o);
   });
@@ -110,9 +114,10 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   },o);
 })();
 __FX__
+__PJS__
 </script>
 </body>
 </html>
-'''.replace('__FX__',open('fx.js').read().strip()).replace('__ART__',art).replace('__MV__',MVCSS)
+'''.replace('__FX__',open('fx.js').read().strip()).replace('__PJS__',open('poster.js').read().strip()).replace('__PCSS__',PCSS).replace('__PHTML__',PHTML).replace('__ART__',art).replace('__MV__',MVCSS)
 open('../../dearinfo_page.html','w').write(html)
 print(len(html))

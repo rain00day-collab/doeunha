@@ -1,0 +1,181 @@
+"""파란 점을 누르면 나오는 포스터(흰 바탕)의 HTML·CSS를 만든다.
+PC 틀 1200 x 848 (참고 사진 16), 폰 틀 506 x 1092 (참고 사진 17).
+틀 안 위치는 전부 틀 기준 숫자고, 화면 크기에 맞게 통째로 늘리고 줄여(poster.js).
+"""
+import math
+import make_map
+
+BLUE = '#4790DD'
+SIGN_BLUE = '#4790DD'
+FONT = "'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,sans-serif"
+SFONT = FONT.replace("'", '&quot;')   # 표지판 그림 안 글자도 프리텐다드
+
+# ---------------- 글 ----------------
+LOGO = ('BLINDLY', 'PURENH')
+HEADING = 'A Blindly Pure Blue'
+INTRO = [
+    "This season the gallery turns almost entirely to blue: distant shores, quiet harbours and the pale hour before the sun decides to rise. Each landscape is built from delicate, patient layers of pigment, held together by an eye so pure it borders on reckless.",
+    "The rooms move from sensation to stillness and ask you to linger rather than pass. Find us in the transparent glass building in front of Void Company; follow the blue line from the gate, and the light will show you the rest.",
+]
+DATE = ('11.30.2026 1PM', 'GALLERY MPH')
+HALL = 'ART HALL'
+LIST1 = ['90482 Orcus', 'Pablo Paulus', 'Orb Space', 'Pijinweol/Soroeun', 'Heavyvi/Serenade', 'Buyer Chance', 'Strawberry weekend', 'Canvas Collection']
+LIST2 = ['Modern Design', 'Contemoporary BRB', 'Paid Off Abstract', 'Portrait Exhibition', 'Perspective Blue ist']
+TAB = '30'
+TINY = [
+    ['Blue Landscape Series, oil on linen, 2026', 'Courtesy of the artist and Gallery MPH', 'On view through 12.31.2026, free entry'],
+    ['Perspective Blue ist, installation view', 'Void Company glass hall, ground floor', 'Photography permitted without flash'],
+]
+
+
+def f(v):
+    return ('%.2f' % v).rstrip('0').rstrip('.')
+
+
+# ---------------- 표지판 ----------------
+T = 44      # 칸 두께
+BAR = 4     # 검은 띠
+
+
+def arrow(cx, cy, ang):
+    """가운데 (cx,cy), 오른쪽(0도) 기준 화살표를 ang만큼 돌림"""
+    shape = [(-14, -3.6), (3, -3.6), (3, -11), (15, 0), (3, 11), (3, 3.6), (-14, 3.6)]
+    a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+    p = ['%s %s' % (f(cx + x * ca - y * sa), f(cy + x * sa + y * ca)) for x, y in shape]
+    return '<path fill="%s" d="M%sZ"/>' % (SIGN_BLUE, 'L'.join(p))
+
+
+def strip(cells):
+    """cells: (종류, 값, 폭). 가로로 그린 뒤 -90도 돌려서 세로 표지판으로 (첫 칸이 맨 아래)"""
+    L = sum(c[2] for c in cells)
+    g = ['<rect x="0" y="0" width="%d" height="%d" fill="#111"/>' % (L, BAR)]
+    x = 0
+    y0 = BAR
+    for kind, val, w in cells:
+        cy = y0 + T / 2
+        if kind == 'exit':
+            g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#707070"/>' % (x, y0, w, T))
+            g.append('<text x="%s" y="%s" font-size="33" font-weight="700" fill="#E6E6E6" font-family="%s">Exit</text>' % (f(x + 4), f(y0 + 35), SFONT))
+        else:
+            g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#DADADA" stroke="#B3B3B3" stroke-width=".8"/>' % (x, y0, w, T))
+        if kind == 'arrow':
+            g.append(arrow(x + w / 2, cy, {'l': 180, 'r': 0, 'u': -90, 'ul': -135}[val]))
+        elif kind == 'circle':
+            fs = 15 if len(val) > 1 else 17
+            g.append('<circle cx="%s" cy="%s" r="17.5" fill="%s"/>' % (f(x + w / 2), f(cy), SIGN_BLUE))
+            g.append('<text x="%s" y="%s" font-size="%d" font-weight="700" fill="#fff" text-anchor="middle" font-family="%s">%s</text>' % (f(x + w / 2), f(cy + fs * .36), fs, SFONT, val))
+        elif kind == 'text':
+            g.append('<svg x="%d" y="%d" width="%d" height="%d"><text x="4" y="30" font-size="22" font-weight="700" fill="#111" font-family="%s">%s</text></svg>' % (x, y0, w, T, SFONT, val))
+        elif kind == 'text2':
+            a, b = val
+            g.append('<svg x="%d" y="%d" width="%d" height="%d"><text font-size="18" font-weight="700" fill="#111" font-family="%s"><tspan x="4" y="19">%s</tspan><tspan x="4" y="38">%s</tspan></text></svg>' % (x, y0, w, T, SFONT, a, b.replace('&', '&amp;')))
+        x += w
+    W = BAR + T
+    svg = '<svg viewBox="0 0 %d %d" width="%d" height="%d" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(0 %d) rotate(-90)">%s</g></svg>' % (W, L, W, L, L, ''.join(g))
+    return svg, W, L
+
+
+SIGNS = [
+    [('arrow', 'l', T), ('text', 'All trains', 52)],
+    [('arrow', 'l', T), ('arrow', 'r', T), ('exit', '', 78)],
+    [('arrow', 'ul', T), ('text2', ('Downtown', '& Brooklyn'), 112), ('blank', '', T), ('circle', '1', T), ('circle', '2', T), ('circle', '3', T)],
+    [('arrow', 'u', T), ('circle', 'OR', T), ('circle', 'B', T), ('circle', 'PA', T), ('circle', 'VN', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '2', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '2', T)],
+]
+
+
+def tiny(lines, h):
+    t = ''.join('<tspan x="0" dy="%s">%s</tspan>' % ('0' if i == 0 else '5.2', s) for i, s in enumerate(lines))
+    return '<svg viewBox="0 0 16 %d" width="16" height="%d" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(3 %d) rotate(-90)"><text y="1" font-size="4.3" fill="#8A8A8A" font-family="%s">%s</text></g><path d="M14.5 0V%d" stroke="#9A9A9A" stroke-width=".6"/></svg>' % (h, h, h, SFONT, t, h)
+
+
+# ---------------- 위치 (PC / 폰) ----------------
+# 표지판: 왼쪽 x, 아래 끝 y
+SIGN_X_D = [768, 851, 934, 1012]
+SIGN_BOTTOM_D = 775
+SIGN_X_M = [138, 222, 300, 378]
+SIGN_BOTTOM_M = 1062
+
+
+def build():
+    signs = [strip(c) for c in SIGNS]
+    parts = []
+    css = []
+
+    parts.append('<div class="p p-logo"><span class="p-logo-t">%s<br>%s</span><span class="p-dots"><i></i><i></i><i></i></span></div>' % LOGO)
+    parts.append('<div class="p p-intro"><h3>%s</h3>%s</div>' % (HEADING, ''.join('<p>%s</p>' % s for s in INTRO)))
+    parts.append('<div class="p p-map">%s</div>' % make_map.build())
+    parts.append('<div class="p p-date">%s<br>%s</div>' % DATE)
+    parts.append('<div class="p p-hall">%s</div>' % HALL)
+    li = lambda items, start: ''.join('<li><b>%d -</b> %s</li>' % (start + i, s) for i, s in enumerate(items))
+    parts.append('<ol class="p p-list p-l1">%s</ol>' % li(LIST1, 1))
+    parts.append('<ol class="p p-list p-l2">%s</ol>' % li(LIST2, 9))
+    parts.append('<div class="p p-tab"><span>%s</span></div>' % TAB)
+    for i, (svg, w, L) in enumerate(signs):
+        parts.append('<div class="p p-s p-s%d">%s</div>' % (i + 1, svg))
+    parts.append('<div class="p p-tiny p-t1">%s</div>' % tiny(TINY[0], 112))
+    parts.append('<div class="p p-tiny p-t2">%s</div>' % tiny(TINY[1], 150))
+
+    # PC
+    D = '.pst[data-l=d] '
+    css.append(D + '.p-logo{left:86px;top:50px;}')
+    css.append(D + '.p-intro{right:543px;top:104px;width:250px;}')
+    css.append(D + '.p-map{left:86px;top:268px;width:571px;height:507px;}')
+    css.append(D + '.p-date{left:762px;top:104px;}')
+    css.append(D + '.p-hall{left:1004px;top:129px;}')
+    css.append(D + '.p-l1{left:765px;top:200px;}')
+    css.append(D + '.p-l2{left:765px;top:318px;}')
+    css.append(D + '.p-tab{left:1182px;top:36px;}')
+    for i, (svg, w, L) in enumerate(signs):
+        css.append(D + '.p-s%d{left:%dpx;top:%dpx;}' % (i + 1, SIGN_X_D[i], SIGN_BOTTOM_D - L))
+    top4 = SIGN_BOTTOM_D - signs[3][2]
+    css.append(D + '.p-t1{left:1068px;top:%dpx;}' % (top4 + 4))
+    css.append(D + '.p-t2{left:1068px;top:%dpx;}' % (top4 + 180))
+    # 폰
+    M = '.pst[data-l=m] '
+    css.append(M + '.p-map{left:45px;top:26px;width:416px;height:340px;}')
+    css.append(M + '.p-logo{left:45px;top:420px;}')
+    css.append(M + '.p-intro{right:45px;top:423px;width:236px;}')
+    css.append(M + '.p-tab{left:45px;top:492px;}')
+    css.append(M + '.p-l1{left:45px;top:628px;}')
+    css.append(M + '.p-l2{left:45px;top:745px;}')
+    css.append(M + '.p-date{left:44px;top:842px;}')
+    css.append(M + '.p-hall{left:44px;top:892px;}')
+    for i, (svg, w, L) in enumerate(signs):
+        css.append(M + '.p-s%d{left:%dpx;top:%dpx;}' % (i + 1, SIGN_X_M[i], SIGN_BOTTOM_M - L))
+    top4m = SIGN_BOTTOM_M - signs[3][2]
+    css.append(M + '.p-t1{left:436px;top:%dpx;}' % (top4m + 4))
+    css.append(M + '.p-t2{left:436px;top:%dpx;}' % (top4m + 180))
+
+    base = '''
+/* ===== 포스터 (파란 점 누르면 아래에서 위로 드러남) ===== */
+.pst{position:absolute;left:0;top:0;right:0;bottom:0;z-index:2;background:#FFFFFF;display:none;overflow:hidden;}
+.pst.is-open{display:block;}
+.pst.is-scroll{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
+.pm-wrap.is-poster{touch-action:auto;}
+.pst-sp{position:relative;width:100%;}
+.pst-c{position:absolute;left:0;top:0;width:1200px;height:848px;transform-origin:0 0;font-family:__FONT__;color:#111;}
+.pst[data-l=m] .pst-c{width:506px;height:1092px;}
+.pst .p{position:absolute;margin:0;padding:0;}
+.p-logo{display:flex;align-items:center;gap:6px;color:#BDBDBD;font-weight:700;font-size:19.4px;line-height:16px;letter-spacing:.046em;}
+.p-dots{display:flex;flex-direction:column;gap:3.6px;}
+.p-dots i{display:block;width:5px;height:5px;border-radius:50%;background:#BDBDBD;}
+.p-intro{text-align:right;}
+.p-intro h3{margin:0 0 8px;font-size:13.4px;line-height:16px;font-weight:600;letter-spacing:0;}
+.p-intro p{margin:0 0 11px;font-size:8.45px;line-height:11.3px;font-weight:400;letter-spacing:.027em;color:#222;}
+.p-map{overflow:hidden;background:#D3D3D3;}
+.p-map svg{display:block;width:100%;height:100%;}
+.p-date,.p-hall{font-size:21.5px;line-height:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;}
+.p-list{list-style:none;font-size:10.6px;line-height:11.1px;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
+.p-list b{font-weight:500;color:#9C9C9C;}
+.p-tab{width:17px;height:70px;background:__BLUE__;display:flex;align-items:center;justify-content:center;}
+.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.1em;}
+.pst[data-l=m] .p-tab{width:14px;height:68px;}
+.p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
+'''.replace('__FONT__', FONT).replace('__BLUE__', BLUE)
+    html = '<div class="pst" data-l="d" aria-hidden="true"><div class="pst-sp"><div class="pst-c">%s</div></div></div>' % ''.join(parts)
+    return base + '\n'.join(css) + '\n', html
+
+
+if __name__ == '__main__':
+    c, h = build()
+    print(len(c), len(h))
