@@ -5,6 +5,23 @@
 (function(){
   var wrap = document.querySelector('.pm-wrap'), pst = document.querySelector('.pst');
   if (!wrap || !pst) return;
+  /* 카톡·트위터 같은 앱 안 브라우저의 '글자 크기' 설정(75%·125% 등) 무시하고 늘 같은 크기로:
+     100px 글자 칸을 재서 글자만 커지거나 작아졌으면(TZ), 글자 크기를 직접 정한 요소마다 그만큼 되돌림 */
+  var TZ = 1;
+  (function(){
+    var pr = document.createElement('div');
+    pr.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;font-size:100px;width:1em;height:1px;';
+    document.body.appendChild(pr); var w = pr.getBoundingClientRect().width; pr.parentNode.removeChild(pr);
+    if (w > 0) TZ = w / 100;
+    if (Math.abs(TZ - 1) < .02) { TZ = 1; return; }
+    var all = [wrap].concat([].slice.call(wrap.querySelectorAll('*'))), fix = [];
+    all.forEach(function(e){
+      var c = parseFloat(getComputedStyle(e).fontSize), pc = e.parentElement ? parseFloat(getComputedStyle(e.parentElement).fontSize) : 0;
+      if (c && (e === wrap || Math.abs(c - pc) > .01)) fix.push([e, c]);
+    });
+    fix.forEach(function(f){ f[0].style.fontSize = (f[1] / TZ / TZ) + 'px'; });
+  })();
+  window.__TZ = TZ;
   var cv = pst.querySelector('.pst-c'), sp = pst.querySelector('.pst-sp');
   // [덩어리, 얼마나 따라갈지(남는 폭 비율)]
   var MOVE = [['.p-logo', .1], ['.p-map', .1], ['.p-date', .6], ['.p-hall', .68], ['.p-l1', .6], ['.p-l2', .6],
@@ -257,10 +274,9 @@
       ['C', 192, 737, 225, 700, 236, 680], ['C', 242, 668, 245, 660, 243, 657]];
     var k, gx, gy, tipx, tipy, curW = W, curH = H;
     function layoutBub(Wc, Hc){
-      var Sc = Math.min(Wc, Hc), fs = Hc > Wc ? Math.max(12, Math.min(Sc * .034 * 1.3, 18)) : Math.max(11, Math.min(Sc * .034, 14.5));   // 폰(세로 화면)은 말풍선 살짝 크게
-      texts.forEach(function(tx){ tx.setAttribute('font-size', fs.toFixed(1)); });
-      var tw = 0; texts.forEach(function(tx){ try { tw = Math.max(tw, tx.getComputedTextLength()); } catch (er) {} });
-      if (!tw) tw = fs * 6.4;
+      var Sc = Math.min(Wc, Hc), fs = Sc * (Hc > Wc ? .0184 : .016);   // 화면 짧은 변에 딱 비례 (화면 배율·앱 글자 크기 설정과 상관없이 늘 같은 비율). 폰은 사용자 크롬 화면에서 보던 크기(폭의 약 22%)
+      texts.forEach(function(tx){ tx.setAttribute('font-size', (fs / TZ).toFixed(2)); });
+      var tw = fs * 5.98;                                             // 'not open yet!' 폭 (프리텐다드 500 기준). 재지 않고 계산해서 앱 글자 크기 설정에 안 흔들림
       k = tw / 505; gx = Math.max(Math.min(Wc * .07, 430 * k), 16) - 138 * k; gy = Hc * .56 - 472 * k;   // 벽에서 띄우는 거리는 말풍선 크기에 맞춰 상한 (옆으로 아주 긴 화면에서도 벽 쪽에 붙게).   // 그림(1300×910 기준) 속 말풍선 왼쪽 끝 138, 가운데 높이 472
       function P(x, y){ return (gx + x * k).toFixed(1) + ' ' + (gy + y * k).toFixed(1); }
       bpath.setAttribute('d', BUB_D.map(function(s){ var o = s[0]; for (var n = 1; n < s.length; n += 2) o += (n > 1 ? ' ' : '') + P(s[n], s[n + 1]); return o; }).join(' ') + 'Z');

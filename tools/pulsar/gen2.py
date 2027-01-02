@@ -80,6 +80,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='20' viewBox='0 0 18 20'%3E%3Cpath d='M2.2 1.5 L15.3 12.4 L8.7 17.3 Z' fill='%23fff' stroke='%23000' stroke-width='0.85' stroke-linejoin='round'/%3E%3C/svg%3E") 2 1,auto !important;}
 .pm-wrap,.pm-wrap *{-webkit-tap-highlight-color:transparent;outline:none;}
 /* 글·그림 선택·끌기·복사 막기 */
+html,body,body *{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !important;}
 .pm-wrap,.pm-wrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}
 .pm-d .hit-m,.pm-m .hit-d{display:none;}
 /* 하얗게 덮는 층 · 파란 점 · 맥박 원 */

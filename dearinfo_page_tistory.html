@@ -36,6 +36,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='20' viewBox='0 0 18 20'%3E%3Cpath d='M2.2 1.5 L15.3 12.4 L8.7 17.3 Z' fill='%23fff' stroke='%23000' stroke-width='0.85' stroke-linejoin='round'/%3E%3C/svg%3E") 2 1,auto !important;}
 .pm-wrap,.pm-wrap *{-webkit-tap-highlight-color:transparent;outline:none;}
 /* 글·그림 선택·끌기·복사 막기 */
+html,body,body *{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !important;}
 .pm-wrap,.pm-wrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}
 .pm-d .hit-m,.pm-m .hit-d{display:none;}
 /* 하얗게 덮는 층 · 파란 점 · 맥박 원 */
@@ -396,7 +397,7 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
   var FLOOR_W  = LINE_W; // 바닥 선 처음 굵기 = 떨어진 선 굵기 그대로
   var THIN_W   = .6;     // 바닥에 머무는 동안 더 얇아져서 달라붙어 있는 굵기(px)
   var WAVE_A = .022;     // 물결 높이(화면 짧은 변 기준)
-  var TINT_LAG = 400;    // 포스터가 처음엔 파랑 한 색으로 보이고, 이만큼(ms) 늦게 따라 올라오는 경계 아래부터 원래 색으로
+  var EDGE_MS = 3000;    // 원래 색이 차오르는 데 걸리는 시간: 처음엔 선 바로 뒤를 바짝 따라가다가 갈수록 느려짐(선보다 훨씬 천천히)
   var drip, pool, floor, pst, dropC, tint;
   function riseY(t, T4, H){                      // 선 위치 (예전 그대로: 천천히 출발 → 휙 → 살짝 늦춤)
     var q5 = Math.max(0, Math.min(1, (t - T4) / RISE_MS)), e5 = q5 < .5 ? 4 * q5 * q5 * q5 : 1 - Math.pow(-2 * q5 + 2, 3) / 2;
@@ -420,9 +421,10 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
     var cp = 'polygon(' + pts.join(',') + ')';
     tint.forEach(function(e){ e.style.clipPath = cp; e.style.webkitClipPath = cp; });
   }
-  function edgeY(t, T4, H, W){                   // 물결 경계 가운데 높이: 선과 같은 움직임, 물결 높이만큼 더 아래서 출발해 더 위까지
-    var A = Math.min(W, H) * WAVE_A, q = Math.max(0, Math.min(1, (t - T4) / RISE_MS)), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
-    return H + A - (H + 2 * A + LINE_W + 2) * e;
+  function edgeY(t, T4, H, W){                   // 물결 경계 가운데 높이: 빠르게 출발해 갈수록 느려짐, 선보다 앞서지는 않음(선 바로 뒤에 붙어 따라감)
+    var A = Math.min(W, H) * WAVE_A, q = Math.max(0, Math.min(1, (t - T4) / EDGE_MS)), e = 1 - Math.pow(1 - q, 2.4);
+    var y = H + A - (H + 2 * A + LINE_W + 2) * e;
+    return Math.max(y, riseY(t, T4, H) + LINE_W + A + 3);
   }
 
   function teardrop(x, yTop, yBot, r){   // 위는 둥글고 아래로 가늘어지는 물감 줄기
@@ -467,12 +469,12 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
       floor.setAttribute('width', 0);
     } else if (t < T5) {                               // 아래 밖에서 선이 관성처럼 출발 → 휙 → 위에서 살짝 늦춤
       var y = riseY(t, T4, H);
-      tintAt(y + LINE_W, edgeY(t - TINT_LAG, T4, H, Wd), Wd, H, (t - T4) / 1000);
+      tintAt(y + LINE_W, edgeY(t, T4, H, Wd), Wd, H, (t - T4) / 1000);
       floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(y)); floor.setAttribute('height', f(LINE_W));
       setClip(y + LINE_W);
-    } else if (t < T5 + TINT_LAG) {                  // 선은 다 올라감, 원래 색 경계만 마저 따라 올라옴
+    } else if (t < T4 + EDGE_MS) {                  // 선은 다 올라감, 원래 색 경계만 마저 따라 올라옴
       if (gDot.firstChild) { setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; while (gDot.firstChild) gDot.removeChild(gDot.firstChild); }
-      tintAt(0, edgeY(t - TINT_LAG, T4, H, Wd), Wd, H, (t - T4) / 1000);
+      tintAt(0, edgeY(t, T4, H, Wd), Wd, H, (t - T4) / 1000);
     } else {
       setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = '';
       if (tint) { tint.forEach(function(e){ e.parentNode.removeChild(e); }); tint = null; }
@@ -507,6 +509,23 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
 (function(){
   var wrap = document.querySelector('.pm-wrap'), pst = document.querySelector('.pst');
   if (!wrap || !pst) return;
+  /* 카톡·트위터 같은 앱 안 브라우저의 '글자 크기' 설정(75%·125% 등) 무시하고 늘 같은 크기로:
+     100px 글자 칸을 재서 글자만 커지거나 작아졌으면(TZ), 글자 크기를 직접 정한 요소마다 그만큼 되돌림 */
+  var TZ = 1;
+  (function(){
+    var pr = document.createElement('div');
+    pr.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;font-size:100px;width:1em;height:1px;';
+    document.body.appendChild(pr); var w = pr.getBoundingClientRect().width; pr.parentNode.removeChild(pr);
+    if (w > 0) TZ = w / 100;
+    if (Math.abs(TZ - 1) < .02) { TZ = 1; return; }
+    var all = [wrap].concat([].slice.call(wrap.querySelectorAll('*'))), fix = [];
+    all.forEach(function(e){
+      var c = parseFloat(getComputedStyle(e).fontSize), pc = e.parentElement ? parseFloat(getComputedStyle(e.parentElement).fontSize) : 0;
+      if (c && (e === wrap || Math.abs(c - pc) > .01)) fix.push([e, c]);
+    });
+    fix.forEach(function(f){ f[0].style.fontSize = (f[1] / TZ / TZ) + 'px'; });
+  })();
+  window.__TZ = TZ;
   var cv = pst.querySelector('.pst-c'), sp = pst.querySelector('.pst-sp');
   // [덩어리, 얼마나 따라갈지(남는 폭 비율)]
   var MOVE = [['.p-logo', .1], ['.p-map', .1], ['.p-date', .6], ['.p-hall', .68], ['.p-l1', .6], ['.p-l2', .6],
@@ -759,10 +778,9 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
       ['C', 192, 737, 225, 700, 236, 680], ['C', 242, 668, 245, 660, 243, 657]];
     var k, gx, gy, tipx, tipy, curW = W, curH = H;
     function layoutBub(Wc, Hc){
-      var Sc = Math.min(Wc, Hc), fs = Hc > Wc ? Math.max(12, Math.min(Sc * .034 * 1.3, 18)) : Math.max(11, Math.min(Sc * .034, 14.5));   // 폰(세로 화면)은 말풍선 살짝 크게
-      texts.forEach(function(tx){ tx.setAttribute('font-size', fs.toFixed(1)); });
-      var tw = 0; texts.forEach(function(tx){ try { tw = Math.max(tw, tx.getComputedTextLength()); } catch (er) {} });
-      if (!tw) tw = fs * 6.4;
+      var Sc = Math.min(Wc, Hc), fs = Sc * (Hc > Wc ? .0184 : .016);   // 화면 짧은 변에 딱 비례 (화면 배율·앱 글자 크기 설정과 상관없이 늘 같은 비율). 폰은 사용자 크롬 화면에서 보던 크기(폭의 약 22%)
+      texts.forEach(function(tx){ tx.setAttribute('font-size', (fs / TZ).toFixed(2)); });
+      var tw = fs * 5.98;                                             // 'not open yet!' 폭 (프리텐다드 500 기준). 재지 않고 계산해서 앱 글자 크기 설정에 안 흔들림
       k = tw / 505; gx = Math.max(Math.min(Wc * .07, 430 * k), 16) - 138 * k; gy = Hc * .56 - 472 * k;   // 벽에서 띄우는 거리는 말풍선 크기에 맞춰 상한 (옆으로 아주 긴 화면에서도 벽 쪽에 붙게).   // 그림(1300×910 기준) 속 말풍선 왼쪽 끝 138, 가운데 높이 472
       function P(x, y){ return (gx + x * k).toFixed(1) + ' ' + (gy + y * k).toFixed(1); }
       bpath.setAttribute('d', BUB_D.map(function(s){ var o = s[0]; for (var n = 1; n < s.length; n += 2) o += (n > 1 ? ' ' : '') + P(s[n], s[n + 1]); return o; }).join(' ') + 'Z');
