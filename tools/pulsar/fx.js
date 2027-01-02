@@ -135,23 +135,36 @@
   var LINE_W   = 1.4;    // 떨어지는 선 굵기(px)
   var FLOOR_W  = LINE_W; // 바닥 선 처음 굵기 = 떨어진 선 굵기 그대로
   var THIN_W   = .6;     // 바닥에 머무는 동안 더 얇아져서 달라붙어 있는 굵기(px)
+  var WAVE_A = .022;     // 물결 높이(화면 짧은 변 기준)
   var TINT_LAG = 400;    // 포스터가 처음엔 파랑 한 색으로 보이고, 이만큼(ms) 늦게 따라 올라오는 경계 아래부터 원래 색으로
   var drip, pool, floor, pst, dropC, tint;
   function riseY(t, T4, H){                      // 선 위치 (예전 그대로: 천천히 출발 → 휙 → 살짝 늦춤)
     var q5 = Math.max(0, Math.min(1, (t - T4) / RISE_MS)), e5 = q5 < .5 ? 4 * q5 * q5 * q5 : 1 - Math.pow(-2 * q5 + 2, 3) / 2;
     return H - (H + LINE_W + 2) * e5;
   }
-  /* 파랑 한 색 덮개: 파란색을 '스크린'으로 겹치면 흰색은 흰색 그대로, 검정은 파랑, 회색은 연한 파랑이 됨 */
-  function tintAt(top, bot){
-    if (!tint) {                                  // 먼저 회색조로 바꾸고(원래 파란 것도 같은 파랑 계열이 되게) 그 위에 파랑을 스크린으로
+  /* 파랑 한 색 덮개: 파란색을 '스크린'으로 겹치면 흰색은 흰색 그대로, 나머지는 전부 같은 파랑 */
+  /* 원래 색이 물 컵에 따르듯 차오름: 경계가 곧은 선 대신 길고 잔잔한 물결(울퉁불퉁 없이 큰 굴곡 하나 정도가 천천히 출렁) */
+  function waveAt(x, W, A, s){
+    return A * (.72 * Math.sin(Math.PI * 2 * x / (W * 1.7) + s * 2.1) + .28 * Math.sin(Math.PI * 2 * x / (W * .85) - s * 1.6 + 1.3));
+  }
+  function tintAt(top, base, W, H, s){
+    if (!tint) {                                  // 흰색 말고는 전부 검정으로(명암 없이) 바꾸고 그 위에 파랑을 스크린으로 → 흰 바탕에 우리 파랑 한 색
       tint = [document.createElement('div'), document.createElement('div')];
-      tint[0].style.cssText = 'position:absolute;left:0;width:100%;top:0;height:0;z-index:3;pointer-events:none;-webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1);';
-      tint[1].style.cssText = 'position:absolute;left:0;width:100%;top:0;height:0;z-index:3;pointer-events:none;background:' + BLUE + ';mix-blend-mode:screen;';
+      tint[0].style.cssText = 'position:absolute;left:0;width:100%;top:0;height:100%;z-index:3;pointer-events:none;-webkit-backdrop-filter:grayscale(1) brightness(.505) contrast(200);backdrop-filter:grayscale(1) brightness(.505) contrast(200);';
+      tint[1].style.cssText = 'position:absolute;left:0;width:100%;top:0;height:100%;z-index:3;pointer-events:none;background:' + BLUE + ';mix-blend-mode:screen;';
       pst.parentNode.appendChild(tint[0]); pst.parentNode.appendChild(tint[1]);
     }
     top = Math.max(0, top);
-    tint.forEach(function(e){ e.style.top = top.toFixed(1) + 'px'; e.style.height = Math.max(0, bot - top).toFixed(1) + 'px'; });
+    var A = Math.min(W, H) * WAVE_A, pts = ['0px ' + top.toFixed(1) + 'px', W.toFixed(1) + 'px ' + top.toFixed(1) + 'px'];
+    for (var i = 32; i >= 0; i--) { var x = W * i / 32; pts.push(x.toFixed(1) + 'px ' + Math.max(top, base + waveAt(x, W, A, s)).toFixed(1) + 'px'); }
+    var cp = 'polygon(' + pts.join(',') + ')';
+    tint.forEach(function(e){ e.style.clipPath = cp; e.style.webkitClipPath = cp; });
   }
+  function edgeY(t, T4, H, W){                   // 물결 경계 가운데 높이: 선과 같은 움직임, 물결 높이만큼 더 아래서 출발해 더 위까지
+    var A = Math.min(W, H) * WAVE_A, q = Math.max(0, Math.min(1, (t - T4) / RISE_MS)), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+    return H + A - (H + 2 * A + LINE_W + 2) * e;
+  }
+
   function teardrop(x, yTop, yBot, r){   // 위는 둥글고 아래로 가늘어지는 물감 줄기
     var yc = yTop + r, L = Math.max(0, yBot - yc);
     return 'M' + f(x - r) + ' ' + f(yc) + 'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(x + r) + ' ' + f(yc) +
@@ -194,12 +207,12 @@
       floor.setAttribute('width', 0);
     } else if (t < T5) {                               // 아래 밖에서 선이 관성처럼 출발 → 휙 → 위에서 살짝 늦춤
       var y = riseY(t, T4, H);
-      tintAt(y + LINE_W, riseY(t - TINT_LAG, T4, H) + LINE_W);
+      tintAt(y + LINE_W, edgeY(t - TINT_LAG, T4, H, Wd), Wd, H, (t - T4) / 1000);
       floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(y)); floor.setAttribute('height', f(LINE_W));
       setClip(y + LINE_W);
     } else if (t < T5 + TINT_LAG) {                  // 선은 다 올라감, 원래 색 경계만 마저 따라 올라옴
       if (gDot.firstChild) { setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; while (gDot.firstChild) gDot.removeChild(gDot.firstChild); }
-      tintAt(0, riseY(t - TINT_LAG, T4, H) + LINE_W);
+      tintAt(0, edgeY(t - TINT_LAG, T4, H, Wd), Wd, H, (t - T4) / 1000);
     } else {
       setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = '';
       if (tint) { tint.forEach(function(e){ e.parentNode.removeChild(e); }); tint = null; }
