@@ -14,7 +14,7 @@ SFONT = FONT.replace("'", '&quot;')   # 표지판 그림 안 글자도 프리텐
 LOGO = ('BLINDLY', 'PURENH')
 HEADING = 'A Blindly Pure Blue'
 INTRO = [
-    "This season the gallery turns almost entirely to blue: distant shores, quiet harbours and the pale hour before the sun decides to rise. Each landscape is built from delicate, patient __SEL__ together by an eye so pure it borders on reckless.",
+    "This season the gallery turns almost entirely to blue: distant shores, quiet harbours and the pale hour before the sun decides to rise. Each landscape is built from delicate, patient __SEL__ held together by an eye so pure it borders on reckless.",
     "The rooms move from sensation to stillness and ask you to linger rather than pass. Find us in the transparent glass building in front of Void Company; follow the blue line from the gate, and the light will show you the rest.",
 ]
 DATE = ('11.30.2026 1PM', 'GALLERY MPH')
@@ -23,7 +23,7 @@ LIST1 = ['90482 Orcus', 'Pablo Paulus', 'Orb Space', 'Pijinweol/Soroeun', 'Heavy
 LIST2 = ['Modern Design', 'Contemoporary BRB', 'Paid Off Abstract', 'Portrait Exhibition', 'Perspective Blue ist']
 TAB = '30'
 # 소개글 속 '선택된 것처럼' 보이는 글 (아이폰 글 선택 모양, 누르면 링크)
-SEL_TEXT = 'layers of pigment, held'
+SEL_TEXT = 'layers of pigment,'
 SEL_LINK = 'https://x.com/orcuspace?s=20'
 SEL_HTML = ('<a class="p-sel" href="%s" target="_blank" rel="noopener">'
             '<i class="p-sel-h p-sel-a"></i>%s<i class="p-sel-h p-sel-b"></i></a>') % (SEL_LINK.replace('&', '&amp;'), SEL_TEXT)
