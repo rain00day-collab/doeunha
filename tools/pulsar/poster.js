@@ -78,6 +78,22 @@
     if (ringOn || !rings.length || !pst.classList.contains('is-open')) return;
     ringOn = true; ringT0 = performance.now(); requestAnimationFrame(ringStep);
   }
+  /* 브금: 지도 가운데 파란 네모를 누르면 켜지고(별 하양) 다시 누르면 꺼짐(별 검정), 켜져 있는 동안 계속 반복 */
+  var BGM_VOL = .3;   // 기본 소리 크기 (0~1)
+  var bgm = pst.querySelector('.p-bgm'), bgmHit = pst.querySelector('.p-bgm-hit'), mapEl = pst.querySelector('.p-map');
+  if (bgm && bgmHit) {
+    bgm.volume = BGM_VOL;
+    var bgmSet = function(on){ mapEl.classList.toggle('p-bgm-on', on); };
+    bgmHit.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      if (bgm.paused) {
+        bgm.volume = BGM_VOL; bgmSet(true);
+        var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){ bgmSet(false); });
+      } else { bgm.pause(); bgmSet(false); }
+    });
+    bgm.addEventListener('pause', function(){ bgmSet(false); });
+    bgm.addEventListener('play', function(){ bgmSet(true); });
+  }
   window.__pstLayout = function(){ lay(); ringStart(); };
   window.addEventListener('resize', lay);
   lay();

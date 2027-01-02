@@ -23,6 +23,7 @@ LIST1 = ['90482 Orcus', 'Pablo Paulus', 'Orb Space', 'Pijinweol/Soroeun', 'Heavy
 LIST2 = ['Modern Design', 'Contemoporary BRB', 'Paid Off Abstract', 'Portrait Exhibition', 'Perspective Blue ist']
 TAB = '30'
 # 소개글 속 '선택된 것처럼' 보이는 글 (아이폰 글 선택 모양, 누르면 링크)
+BGM_SRC = 'https://raw.githubusercontent.com/rain00day-collab/doeunha/claude/oc-pair-intro-page-me3cjz/assets/serenade-inst.mp3'   # 지도 가운데 네모 누르면 나오는 브금
 SEL_TEXT = 'layers of pigment,'
 SEL_LINK = 'https://x.com/orcuspace?s=20'
 SEL_HTML = ('<a class="p-sel" href="%s" target="_blank" rel="noopener">'
@@ -128,6 +129,7 @@ def build():
     parts.append('<div class="p p-logo"><span class="p-logo-t">%s<br>%s</span><span class="p-dots"><i></i><i></i><i></i></span></div>' % LOGO)
     parts.append('<div class="p p-intro"><h3>%s</h3>%s</div>' % (HEADING, ''.join('<p>%s</p>' % s.replace('__SEL__', SEL_HTML) for s in INTRO)))
     parts.append('<div class="p p-map">%s</div>' % make_map.build())
+    parts.append('<audio class="p-bgm" loop preload="none" src="%s"></audio>' % BGM_SRC)
     parts.append('<div class="p p-date">%s<br>%s</div>' % DATE)
     parts.append('<div class="p p-hall">%s</div>' % HALL)
     li = lambda items, start: ''.join('<li><b>%d -</b> %s</li>' % (start + i, s) for i, s in enumerate(items))
@@ -194,6 +196,10 @@ def build():
 .p-sel-b::after{bottom:-.32em;}
 .p-map{overflow:hidden;background:#D3D3D3;}
 .p-map svg{display:block;width:100%;height:100%;}
+.p-ring,.p-star{pointer-events:none;}
+.p-bgm-hit{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.p-star{transition:fill .9s cubic-bezier(.45,0,.55,1);}   /* 하양↔검정 천천히 부드럽게 */
+.p-bgm-on .p-star{fill:#fff;}
 .p-date,.p-hall{font-size:21.5px;line-height:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;}
 .p-list{list-style:none;font-size:9.4px;line-height:10.6px;font-weight:300;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
 .p-list b{font-weight:400;color:#A8A8A8;}

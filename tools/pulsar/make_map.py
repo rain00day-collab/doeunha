@@ -208,7 +208,11 @@ def build():
             p.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
         return 'M' + 'L'.join('%s %s' % (f(x), f(y)) for x, y in p) + 'Z'
     stars = [(c4[0], c4[1], 14), (92, 250, 10), (470, 120, 10), (238, 146, 10)]   # 폰·넓은 화면에서 위아래가 잘려도 다 보이게 y 110~420 안에   # 별은 네 개 (원 가운데 + 세 곳)
-    out.append('<path fill="#111111" d="%s"/>' % ''.join(star(*s) for s in stars))
+    out.append('<path fill="#111111" d="%s"/>' % ''.join(star(*s) for s in stars[1:]))
+    # 원 가운데 큰 별: 브금 켜면 하얀색, 끄면 검정 (poster.js)
+    out.append('<path class="p-star" fill="#111111" d="%s"/>' % star(*stars[0]))
+    # 가운데 파란 네모를 누르는 자리 (보이지 않음, 손가락으로 누르기 쉽게 조금 넉넉히)
+    out.append('<g class="p-bgm-hit" fill="#000" fill-opacity="0"><polygon points="%s"/><circle cx="%s" cy="%s" r="36"/></g>' % (pts(Z4), f(c4[0]), f(c4[1])))
     out.append('</svg>')
     return ''.join(out)
 
