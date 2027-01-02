@@ -8,7 +8,8 @@
   var DOT_MS   = 1000;   // 파란 점이 또렷해지는 시간
   var DOT_R    = 3;      // 파란 점 반지름(px)
   var BLINK_MS = 1800;   // 또렷해진 뒤 깜빡이는 한 번(사라졌다 나타남) 시간
-  var BLINK_LOW = .12;   // 깜빡일 때 제일 흐려지는 정도(0 = 완전히 사라짐)
+  var BLINK_LOW = 0;     // 깜빡일 때 제일 흐려지는 정도(0 = 완전히 사라짐)
+  var BLINK_WAIT = 1400; // 또렷해진 뒤 파랗게 가만히 있다가 깜빡이기 시작하는 시간
   var SHAPE    = 3;      // 번지는 모양 번호(고정). 다른 숫자로 바꾸면 다른 모양
   var BLUE = '#4790DD', WHITE = '#FFFFFF', NS = 'http://www.w3.org/2000/svg';
 
@@ -115,7 +116,9 @@
   /* 또렷해진 뒤: 부드럽게 사라졌다 나타났다 깜빡깜빡 */
   var restT = 0;
   function drawRest(now){
-    var k = ((now - restT) % BLINK_MS) / BLINK_MS;
+    var tt = now - restT - BLINK_WAIT;
+    if (tt < 0) { dot.setAttribute('opacity', '1'); return; }
+    var k = (tt % BLINK_MS) / BLINK_MS;
     var v = .5 + .5 * Math.cos(k * Math.PI * 2);                          // 1 → 0 → 1 부드럽게
     dot.setAttribute('opacity', (BLINK_LOW + (1 - BLINK_LOW) * v).toFixed(3));
   }
@@ -126,8 +129,8 @@
   var HOLD_MS  = 650;    // 바닥에 선으로 머무는 시간
   var RISE_MS  = 1200;   // 선이 위로 올라가는 시간
   var LINE_W   = 1.4;    // 떨어지는 선 굵기(px)
-  var FLOOR_W  = 3.2;    // 바닥 선 원래 굵기(px)
-  var THIN_W   = 1;      // 바닥에 머무는 동안 아래로 얇아져서 남는 굵기(px)
+  var FLOOR_W  = LINE_W; // 바닥 선 처음 굵기 = 떨어진 선 굵기 그대로
+  var THIN_W   = .6;     // 바닥에 머무는 동안 더 얇아져서 달라붙어 있는 굵기(px)
   var drip, pool, floor, pst, dropC;
   function teardrop(x, yTop, yBot, r){   // 위는 둥글고 아래로 가늘어지는 물감 줄기
     var yc = yTop + r, L = Math.max(0, yBot - yc);
@@ -175,7 +178,7 @@
       floor.setAttribute('x', f(x - hl)); floor.setAttribute('width', f(hl * 2)); floor.setAttribute('y', f(H - w3)); floor.setAttribute('height', f(w3));
     } else if (t < T4) {                               // 바닥에 잠깐 머묾
       drip.setAttribute('d', ''); pool.setAttribute('d', '');
-      var q4 = (t - T3) / HOLD_MS, e4 = q4 * q4 * (3 - 2 * q4);      // 위에서부터 아래로 얇아짐(바닥은 그대로)
+      var q4 = Math.min(1, (t - T3) / (HOLD_MS * .45)), e4 = q4 * q4 * (3 - 2 * q4);      // 위에서부터 아래로 얇아짐(바닥은 그대로)
       var w4 = FLOOR_W + (THIN_W - FLOOR_W) * e4;
       floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(H - w4)); floor.setAttribute('height', f(w4));
     } else if (t < T5) {                               // 관성처럼 천천히 출발 → 휙 → 위에서 살짝 늦춤

@@ -207,7 +207,7 @@ def build():
             rr = r if k % 2 == 0 else r * .4
             p.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
         return 'M' + 'L'.join('%s %s' % (f(x), f(y)) for x, y in p) + 'Z'
-    stars = [(c4[0], c4[1], 14), (92, 250, 10), (470, 64, 10), (238, 146, 10)]   # 별은 네 개 (원 가운데 + 세 곳)
+    stars = [(c4[0], c4[1], 14), (92, 250, 10), (470, 120, 10), (238, 146, 10)]   # 폰·넓은 화면에서 위아래가 잘려도 다 보이게 y 110~420 안에   # 별은 네 개 (원 가운데 + 세 곳)
     out.append('<path fill="#111111" d="%s"/>' % ''.join(star(*s) for s in stars))
     out.append('</svg>')
     return ''.join(out)

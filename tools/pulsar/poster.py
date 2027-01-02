@@ -56,8 +56,8 @@ def strip(cells):
     for kind, val, w in cells:
         cy = y0 + T / 2
         if kind == 'exit':
-            g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#707070"/>' % (x, y0, w, T))
-            g.append('<text x="%s" y="%s" font-size="33" font-weight="700" fill="#E6E6E6" font-family="%s">%s</text>' % (f(x + 5), f(y0 + 35), SFONT, val))
+            g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#A8A8A8"/>' % (x, y0, w, T))
+            g.append('<text x="%s" y="%s" font-size="33" font-weight="700" fill="#FFFFFF" font-family="%s">%s</text>' % (f(x + 5), f(y0 + 35), SFONT, val))
         else:
             g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#FFFFFF" stroke="#B3B3B3" stroke-width=".8"/>' % (x, y0, w, T))
         if kind == 'arrow':
@@ -184,7 +184,7 @@ def build():
 .p-list{list-style:none;font-size:9.4px;line-height:10.6px;font-weight:300;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
 .p-list b{font-weight:400;color:#A8A8A8;}
 .p-tab{width:17px;height:70px;background:__BLUE__;display:flex;align-items:center;justify-content:center;}
-.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.62em;padding-left:.62em;}
+.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.9em;padding-left:.9em;}
 .pst[data-l=m] .p-tab{width:14px;height:68px;}
 .p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
 '''.replace('__FONT__', FONT).replace('__BLUE__', BLUE)
