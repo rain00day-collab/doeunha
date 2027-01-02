@@ -304,7 +304,7 @@ def build():
 .p-list b{font-weight:400;color:#A8A8A8;}
 .p-tab{width:17px;height:70px;background:__BLUE__;display:flex;align-items:center;justify-content:center;}
 .p-tab span{display:block;transform:translateX(1px) rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:1.05em;padding-left:1.05em;}
-.pst[data-l=m] .p-tab span{transform:translateX(-1px) rotate(-90deg);}   /* 폰만 반대로 (아래에서 위로 읽힘). 글자를 그림으로 얼린 뒤 세로 화면에서 오른쪽으로 보여서 1px 왼쪽으로 (가로는 1px 오른쪽 그대로) */
+.pst[data-l=m] .p-tab span{transform:translateX(0px) rotate(-90deg);}   /* 폰만 반대로 (아래에서 위로 읽힘). 글자를 그림으로 얼린 뒤 세로 화면에서 +1px은 오른쪽, -1px은 왼쪽으로 보인다고 해서 그 사이 0 (가로는 1px 오른쪽 그대로) */
 .pst[data-l=m] .p-tab{width:14px;height:68px;}
 .p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
 '''.replace('__FONT__', FONT).replace('__BLUE__', BLUE)
