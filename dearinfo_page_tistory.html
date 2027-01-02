@@ -145,7 +145,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   var DOT_WAIT = 100;    // 하얘진 뒤 흰 화면으로 머무는 시간 → 그다음 파란 점
   var DOT_MS   = 400;    // 파란 점이 또렷해지는 시간
   var DOT_R    = 3;      // 파란 점 반지름(px)
-  var BLINK_MS = 1370;   // 또렷해진 뒤 깜빡이는 한 번(사라졌다 나타남) 시간
+  var BLINK_MS = 1900;   // 또렷해진 뒤 깜빡이는 한 번(사라졌다 나타남) 시간
   var BLINK_LOW = 0;     // 깜빡일 때 제일 흐려지는 정도(0 = 완전히 사라짐)
   var BLINK_WAIT = 0;    // (안 씀)
   var BLINK_FIRST = 200; // 또렷해진 뒤 첫 깜빡임까지 파랗게 있는 시간
@@ -257,14 +257,9 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   function drawRest(now){
     var tt = now - restT - BLINK_WAIT;
     if (tt < 0) { dot.setAttribute('opacity', '1'); return; }
-    var k = ((tt + BLINK_MS * .34 - BLINK_FIRST) % BLINK_MS) / BLINK_MS, v;
-    // 파랗게 있는 시간(길게) → 부드럽게 사라짐 → 잠깐 없음(짧게) → 부드럽게 나타남
-    function sm(a){ return .5 - .5 * Math.cos(Math.PI * a); }        // 사인 곡선처럼 아주 부드럽게
-    // 사용자가 준 영상(Boutique □ 깜빡임) 박자: 한 번 1.37초
-    if (k < .34) v = 1;                                              // 파랑 약 0.47초
-    else if (k < .61) v = 1 - sm((k - .34) / .27);                   // 사라짐 약 0.37초
-    else if (k < .73) v = 0;                                          // 없음 약 0.17초
-    else v = sm((k - .73) / .27);                                     // 나타남 약 0.37초
+    // 멈추는 구간 없이 계속 부드럽게: 파랑 → 천천히 사라짐 → 천천히 나타남 (사인 곡선 하나)
+    var k = ((tt - BLINK_FIRST) % BLINK_MS + BLINK_MS) % BLINK_MS / BLINK_MS;
+    var v = tt < BLINK_FIRST ? 1 : .5 + .5 * Math.cos(k * Math.PI * 2);
     dot.setAttribute('opacity', (BLINK_LOW + (1 - BLINK_LOW) * v).toFixed(3));
   }
   /* ---- 3. 파란 점 누르면: 물감 방울처럼 또륵 떨어져 → 바닥에 선으로 쫙 → 잠깐 머물다 → 휙 올라가며 포스터 ---- */
