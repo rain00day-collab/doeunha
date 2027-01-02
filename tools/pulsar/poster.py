@@ -127,9 +127,9 @@ def strip(cells):
     return svg, W, L
 
 
-WORKS_TXT = 'Preview it'   # 첫째 줄 표지판 글자 (예전 All works)
+WORKS_TXT = 'Preview'   # 첫째 줄 표지판 글자 (예전 All works)
 SIGNS = [
-    [('arrow', 'l', T), ('text', WORKS_TXT, 113)],   # 칸 길이는 글자에 맞춤 (둘째 줄보다는 짧게)
+    [('arrow', 'l', T), ('text', WORKS_TXT, 94)],   # 칸 길이는 글자에 맞춤 (둘째 줄보다는 짧게)
     [('arrow', 'l', T), ('arrow', 'r', T), ('exit', 'View', 90)],
     [('arrow', 'ul', T), ('text2', ('Downtown', '& Kyrksjön'), 112), ('blank', '', T), ('circle', '1', T), ('circle', '1', T), ('circle', '3', T)],
     [('arrow', 'u', T), ('circle', 'OR', T), ('circle', 'B', T), ('circle', 'PA', T), ('circle', 'VN', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '2', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '6', T)],

@@ -302,7 +302,7 @@
         // 나갈 땐 같은 길 거꾸로: 먼저 아래로 떨어지듯 휘었다가 왼쪽 밖으로
         var u = b < 1 ? 1 + 2 * Math.pow(b - 1, 3) + 1 * Math.pow(b - 1, 2) : 1;   // 살짝 넘쳤다 제자리 (너무 딱 멈추지도, 너무 출렁이지도 않게)
         if (tt >= T_IN) { var v = Math.min(1, (tt - T_IN) / OOPS.IN_MS); u = 1 - Math.pow(v, 2.4); }
-        var P0x = -D, P0y = (curH - (gy + 472 * k)) * .55 + 30, out = tt >= T_IN, Cx = P0x * (out ? .4 : .22), Cy = P0y * (out ? .66 : .92), w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u);   // 들어올 땐 곡선 조금, 나갈 땐 거의 직선
+        var P0x = -D, P0y = ((curH - (gy + 472 * k)) * .55 + 30) * .5,   /* 세로로 움직이는 폭은 절반 (길이 곡선·시간은 그대로) */ out = tt >= T_IN, Cx = P0x * (out ? .4 : .22), Cy = P0y * (out ? .66 : .92), w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u);   // 들어올 땐 곡선 조금, 나갈 땐 거의 직선
         var dx = w0 * P0x + w1 * Cx, dy = w0 * P0y + w1 * Cy;
         bub.setAttribute('opacity', 1);
         bub.setAttribute('transform', 'translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ')');
