@@ -395,7 +395,7 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
   var LINE_W   = 1.4;    // 떨어지는 선 굵기(px)
   var FLOOR_W  = LINE_W; // 바닥 선 처음 굵기 = 떨어진 선 굵기 그대로
   var THIN_W   = .6;     // 바닥에 머무는 동안 더 얇아져서 달라붙어 있는 굵기(px)
-  var drip, pool, floor, pst, dropC;
+  var drip, pool, floor, pst, dropC, rev, revLine, revH = -1;
   function teardrop(x, yTop, yBot, r){   // 위는 둥글고 아래로 가늘어지는 물감 줄기
     var yc = yTop + r, L = Math.max(0, yBot - yc);
     return 'M' + f(x - r) + ' ' + f(yc) + 'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(x + r) + ' ' + f(yc) +
@@ -407,6 +407,19 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
     var s = hw / 5.5, d = 'M' + f(x - hw) + ' ' + f(H);
     for (var i = 0; i <= 28; i++) { var u = -hw + 2 * hw * i / 28; d += 'L' + f(x + u) + ' ' + f(H - h * (1 / (1 + (u / s) * (u / s)) - 1 / (1 + 30.25))); }
     return d + 'L' + f(x + hw) + ' ' + f(H) + 'Z';
+  }
+  /* 포스터 드러내기: 포스터를 잘라 다시 그리는 대신(PC에서 시작·끝이 살짝 끊겨 보였음),
+     포스터 위에 흰 덮개 한 장(아래 끝에 파란 선)을 올려두고 그 덮개만 위로 밀어 올림 → 브라우저가 통째로 부드럽게 옮김 */
+  function makeRev(){
+    rev = document.createElement('div');
+    rev.style.cssText = 'position:absolute;left:0;top:0;width:100%;z-index:3;pointer-events:none;background:#FFFFFF;will-change:transform;';
+    revLine = document.createElement('div');
+    revLine.style.cssText = 'position:absolute;left:0;width:100%;height:' + LINE_W + 'px;background:' + BLUE + ';';
+    rev.appendChild(revLine); pst.parentNode.appendChild(rev); revH = -1;
+  }
+  function moveRev(y, H){                 // 덮개가 화면 위 ~ y까지 가리고, y 아래에 파란 선
+    if (H !== revH) { rev.style.height = H + 'px'; revLine.style.top = H + 'px'; revH = H; }
+    rev.style.transform = 'translate3d(0,' + (y - H).toFixed(2) + 'px,0)';
   }
   function setClip(y){ var v = 'inset(' + Math.max(0, y).toFixed(1) + 'px 0 0 0)'; pst.style.clipPath = v; pst.style.webkitClipPath = v; }
   function openPoster(){
@@ -436,13 +449,15 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
     } else if (t < T4) {                               // 잠깐 흰 화면
       drip.setAttribute('d', ''); pool.setAttribute('d', '');
       floor.setAttribute('width', 0);
+      if (!rev) { makeRev(); moveRev(H, H); setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; }   /* 흰 화면 동안 포스터를 덮개 밑에 미리 그려둠 */
     } else if (t < T5) {                               // 아래 밖에서 선이 관성처럼 출발 → 휙 → 위에서 살짝 늦춤
       var q5 = (t - T4) / RISE_MS, e5 = q5 < .5 ? 4 * q5 * q5 * q5 : 1 - Math.pow(-2 * q5 + 2, 3) / 2;
       var y = H - (H + LINE_W + 2) * e5;
-      floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(y)); floor.setAttribute('height', f(LINE_W));
-      setClip(y + LINE_W);
+      if (!rev) { makeRev(); setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; }
+      moveRev(y, H);
     } else {
       setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = '';
+      if (rev) { rev.parentNode.removeChild(rev); rev = revLine = null; }
       while (gDot.firstChild) gDot.removeChild(gDot.firstChild);
       state = 'poster'; stopLoop();
     }
