@@ -97,6 +97,7 @@
   }
   function finishCover(now){
     wrap.classList.add('is-white');
+    document.documentElement.style.background = document.body.style.background = '#FFFFFF';   // 흰 화면부터는 페이지 바탕도 흰색 (창 크기 바꿀 때 파랑이 비치지 않게)
     while (gBlob.firstChild) gBlob.removeChild(gBlob.firstChild);
     state = 'dot'; t0 = now;
     dot = el('circle', { fill: BLUE, r: 0 }, gDot);

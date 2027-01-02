@@ -203,6 +203,8 @@ def build():
 .p-ring,.p-star{pointer-events:none;}
 .p-press{transition:transform .3s cubic-bezier(.3,.7,.4,1);transform-origin:center;transform-box:fill-box;}
 .p-press.is-hov{transform:scale(.93);}
+.p-star.p-press{transition:fill .45s cubic-bezier(.45,0,.55,1),transform .3s cubic-bezier(.3,.7,.4,1);}
+.p-star.p-press.is-hov{transform:scale(.72);}   /* 별은 작아서 더 많이 작아져야 티가 남 */
 .p-sel.p-press{display:inline-block;line-height:1.19;padding:0;vertical-align:baseline;box-shadow:0 .08em 0 0 rgba(71,144,221,.26),0 -.08em 0 0 rgba(71,144,221,.26);}   /* 작아질 수 있게 inline-block, 줄 간격은 그대로 */
 .p-s1{cursor:pointer;}
 .p-view{cursor:pointer;-webkit-tap-highlight-color:transparent;}
