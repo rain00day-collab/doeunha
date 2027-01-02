@@ -201,6 +201,10 @@ def build():
 .p-map{overflow:hidden;background:#D3D3D3;}
 .p-map svg{display:block;width:100%;height:100%;}
 .p-ring,.p-star{pointer-events:none;}
+.p-press{transition:transform .3s cubic-bezier(.3,.7,.4,1);transform-origin:center;transform-box:fill-box;}
+.p-press.is-hov{transform:scale(.93);}
+.p-sel.p-press{display:inline-block;line-height:1.19;padding:0;vertical-align:baseline;box-shadow:0 .08em 0 0 rgba(71,144,221,.26),0 -.08em 0 0 rgba(71,144,221,.26);}   /* 작아질 수 있게 inline-block, 줄 간격은 그대로 */
+.p-s1{cursor:pointer;}
 .p-view{cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .p-bgm-hit{cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .p-star{transition:fill .45s cubic-bezier(.45,0,.55,1);}   /* 하양↔검정 천천히 부드럽게 */

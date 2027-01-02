@@ -25,7 +25,7 @@ pk, _ = find_peaks(rms[tail], prominence=.005, distance=20)
 swell = []
 for i in tail[pk][-3:]:
     w = np.where((rt >= rt[i] - 1.6) & (rt <= rt[i]))[0]
-    swell.append(float(rt[w[np.argmin(rms[w])]]))        # 앞쪽 1.6초 안에서 소리가 가장 작은 자리 = 부풀기 시작
+    swell.append(float(rt[w[np.argmin(rms[w])]]) + .2)   # 앞쪽 1.6초 안에서 소리가 가장 작은 자리 = 부풀기 시작 (+0.2초: 조금 빠르다고 함)
 if len(swell) == 3:
     starts = [s for s in starts if s < swell[0] - 1.2] + swell
 json.dump([round(float(b), 3) for b in starts], open(os.path.join(here, 'beats.json'), 'w'))
