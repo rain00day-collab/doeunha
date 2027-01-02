@@ -6,7 +6,8 @@
   var WAVY     = 1;      // 테두리 굴곡 깊이(1 = 기본, 클수록 깊음)
   var DOT_WAIT = 100;    // 하얘진 뒤 흰 화면으로 머무는 시간 → 그다음 파란 점
   var DOT_MS   = 400;    // 파란 점이 또렷해지는 시간
-  var DOT_K    = 3 / 860 * .75 * .8; // 파란 점 반지름 = 화면 짧은 변 × 이 비율 (PC 860 높이에서 2.25px = 떨어지는 방울 너비와 같게. 3px은 방울보다 넓어서 핀처럼 보였음). px로 고정하면 앱 안 브라우저(화면 폭 411)에서 크롬보다 2배 커 보였음
+  var DROP_K   = 3 / 860 * .68;   // 떨어지는 방울 굵기 = 화면 짧은 변 × 이 비율 (모양·길이는 그대로)
+  var DOT_K    = DROP_K * .525; // 파란 점 반지름 = 방울이 떨어질 때 평균 굵기와 같게 (PC 860 높이에서 1.07px. 3px은 방울보다 넓어서 핀처럼 보였음). px로 고정하면 앱 안 브라우저(화면 폭 411)에서 크롬보다 2배 커 보였음
   var BLINK_MS = 1900;   // 또렷해진 뒤 깜빡이는 한 번(사라졌다 나타남) 시간
   var BLINK_LOW = 0;     // 깜빡일 때 제일 흐려지는 정도(0 = 완전히 사라짐)
   var BLINK_WAIT = 0;    // (안 씀)
@@ -197,13 +198,13 @@
     var ease = function(q){ return q * q * (3 - 2 * q); };
     // 늘어남 → 또륵 떨어져서 바닥 밖으로 빠져나감 → 잠깐 흰 화면 → 아래에서 선이 휙 올라오며 포스터
     var T1 = ST_MS, T2 = T1 + FALL_MS, T4 = T2 + GAP_MS, T5 = T4 + RISE_MS;
-    var tail0 = y0 + H * .2, DOT_R = Math.min(Wd, H) * DOT_K / .75;   // 방울 크기·모양은 예전 그대로 (점만 작아짐)
+    var tail0 = y0 + H * .2, DOT_R = Math.min(Wd, H) * DROP_K, rD = Math.min(Wd, H) * DOT_K;   // 방울 크기·모양은 예전 그대로 (점만 작아짐)
     if (t < T1) {                                      // 늘어남
       var q = t / T1;
-      drip.setAttribute('d', teardrop(x, y0 - DOT_R * .75, y0 + (tail0 - y0) * ease(q), DOT_R * .75));
+      drip.setAttribute('d', teardrop(x, y0 - rD, y0 + (tail0 - y0) * ease(q), rD + (DOT_R * .75 - rD) * ease(q)));
     } else if (t < T2) {                               // 또륵 떨어져 화면 아래로 빠져나감 (점점 빨라짐)
       var q2 = (t - T1) / FALL_MS, e2 = q2 * q2;
-      var top = (y0 - DOT_R * .75) + (H + 4 - (y0 - DOT_R * .75)) * e2, bot = tail0 + (H * 1.45 - tail0) * e2;
+      var top = (y0 - rD) + (H + 4 - (y0 - rD)) * e2, bot = tail0 + (H * 1.45 - tail0) * e2;
       drip.setAttribute('d', teardrop(x, top, bot, Math.max(LINE_W / 2, DOT_R * .75 * (1 - q2))));
     } else if (t < T4) {                               // 잠깐 흰 화면
       drip.setAttribute('d', ''); pool.setAttribute('d', '');
