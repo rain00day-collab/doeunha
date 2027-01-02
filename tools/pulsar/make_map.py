@@ -37,33 +37,63 @@ def pts(poly):
 def build():
     R = random.Random(SEED)
     # 큰 길 (선, 굵기)
+    # 큰 길은 곧은 선 (꺾이면 옆 길·건물 줄과 평행이 안 맞아 보여서). 마지막 길만 원래 휘어진 길
     major = [
-        ([(-10, 318), (210, 222), (420, 128), (610, 46)], 13),
-        ([(112, -10), (170, 190), (232, 400), (262, 530)], 10),
-        ([(-10, 128), (250, 208), (610, 318)], 8),
-        ([(356, -10), (372, 200), (392, 530)], 7),
-        ([(-10, 448), (160, 470), (380, 530)], 8),
+        ([(-10, 318), (610, 46)], 13),                     # L1
+        ([(112, -10), (262, 530)], 10),                    # L2
+        ([(-10, 128), (610, 318)], 8),                     # L3
+        ([(356, -10), (392, 530)], 7),                     # L4
+        ([(-10, 448), (380, 530)], 8),                     # L5
         ([(440, -10), (500, 150), (610, 212)], 6),
     ]
     major_segs = [(a, b, w) for line, w in major for a, b in zip(line, line[1:])]
 
     water = [(-5, 402), (52, 392), (84, 420), (104, 530), (-5, 530)]
-    field = [(448, 530), (610, 372), (610, 530)]
     rail_a, rail_b = (420, 530), (610, 348)
+    field = [(448, 530), (610, 530 - (610 - 448) * 182 / 190), (610, 530)]   # 빈 땅 가장자리는 철길과 평행
 
     # 구역별 작은 길 격자: (영역, 각도, 칸 가로, 칸 세로, 작은 길 굵기, 건물 방식)
+    # 구역 경계는 큰 길 위에 오게(이음매가 길에 가려짐), 각도는 그 구역을 지나거나 맞닿은 큰 길과 평행하게
+    def ln(a, b):
+        (x1, y1), (x2, y2) = a, b; return (x1, y1, x2 - x1, y2 - y1)
+    def cross(l, m):
+        x1, y1, dx1, dy1 = l; x2, y2, dx2, dy2 = m
+        t = ((x2 - x1) * dy2 - (y2 - y1) * dx2) / (dx1 * dy2 - dy1 * dx2)
+        return (x1 + dx1 * t, y1 + dy1 * t)
+    L1, L2, L3, L4, L5 = [ln(*major[k][0]) for k in range(5)]
+    def on(l, x=None, y=None):
+        x1, y1, dx, dy = l
+        return (x, y1 + dy * (x - x1) / dx) if x is not None else (x1 + dx * (y - y1) / dy, y)
+    def deg(l):
+        return math.degrees(math.atan2(l[3], l[2]))
+    p12, p14, p25 = cross(L1, L2), cross(L1, L4), cross(L2, L5)
     regions = [
-        ([(-5, -5), (250, -5), (300, 160), (170, 240), (-5, 300)], 24, 30, 24, 4.0, 'old'),
-        ([(-5, 300), (170, 240), (240, 330), (230, 470), (60, 400), (-5, 402)], -12, 15, 24, 2.6, 'row'),
-        ([(170, 240), (300, 160), (372, 180), (392, 440), (236, 420), (240, 330)], 16, 30, 22, 3.6, 'old'),
-        ([(250, -5), (610, -5), (610, 372), (448, 530), (392, 530), (372, 180), (300, 160)], -22, 32, 24, 4.0, 'mix'),
-        ([(104, 530), (84, 420), (230, 470), (392, 530)], -8, 36, 30, 4.0, 'big'),
+        ([(-5, -5), on(L4, y=-5), p14, on(L1, x=-5)], deg(L3), 30, 24, 4.0, 'old'),                      # 왼쪽 위: 지나가는 L3와 평행
+        ([on(L1, x=-5), p12, p25, on(L5, x=-5)], deg(L2) - 90, 15, 24, 2.6, 'row'),                       # 왼쪽: 줄지은 건물이 L2와 평행
+        ([p12, p14, on(L4, y=535), on(L5, y=535), p25], deg(L3), 30, 22, 3.6, 'old'),                     # 가운데: 지나가는 L3와 평행
+        ([on(L4, y=-5), (610, -5), (610, 535), on(L4, y=535)], deg(L1), 32, 24, 4.0, 'mix'),              # 오른쪽: 지나가는 L1과 평행
+        ([on(L5, x=-5), on(L5, y=535), (-5, 535)], deg(L5), 36, 30, 4.0, 'big'),                          # 아래: L5와 평행
     ]
 
+    # 파란 구역 자리는 예전 지도 그대로 두고 싶어서, 그 동네 격자의 시작 위치(PH)를 파란 구역 가운데에 맞춰 밀어줌
+    ZT = [(0, 2, 2, (174.2, 51.3)), (0, 1, 1, (316.9, 143.7)), (3, 2, 1, (552.0, 255.8)), (2, 2, 2, (324.9, 390.7))]   # (동네, 칸 수 가로·세로, 예전 가운데)
+    PH = {}
+    for ri in set(z[0] for z in ZT):
+        _, ang, su, sv, mw, kind = regions[ri]
+        a_ = math.radians(ang); ca_, sa_ = math.cos(a_), math.sin(a_)
+        acc = [[0, 0], [0, 0]]
+        for zr, nu, nv, (tx, ty) in ZT:
+            if zr != ri: continue
+            u = tx * ca_ + ty * sa_; v = -tx * sa_ + ty * ca_
+            for n, (val, s, c) in enumerate(((u, su, nu), (v, sv, nv))):
+                ph = ((val - c * s / 2) % s) / s * 2 * math.pi      # 원하는 시작 위치 (각도로 바꿔 평균)
+                acc[n][0] += math.cos(ph); acc[n][1] += math.sin(ph)
+        PH[ri] = tuple((math.atan2(acc[n][1], acc[n][0]) % (2 * math.pi)) / (2 * math.pi) * (su, sv)[n] for n in range(2))
     greys = ['#BDBDBD', '#B4B4B4', '#C6C6C6', '#ADADAD', '#B9B9B9']
     buildings = []
     minor_paths = []
-    for poly, ang, su, sv, mw, kind in regions:
+    for ri, (poly, ang, su, sv, mw, kind) in enumerate(regions):
+        ou, ov = PH.get(ri, (0, 0))
         a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
         def toxy(u, v):
             return (u * ca - v * sa, u * sa + v * ca)
@@ -71,18 +101,18 @@ def build():
         # 작은 길 (영역으로 잘라 그림)
         d = ''
         for k in rng:
-            u = k * su
+            u = k * su + ou
             p1, p2 = toxy(u, -900), toxy(u, 900)
             d += 'M%s %sL%s %s' % (f(p1[0]), f(p1[1]), f(p2[0]), f(p2[1]))
         for k in rng:
-            v = k * sv * (2 if kind == 'row' else 1)
+            v = k * sv * (2 if kind == 'row' else 1) + ov
             p1, p2 = toxy(-900, v), toxy(900, v)
             d += 'M%s %sL%s %s' % (f(p1[0]), f(p1[1]), f(p2[0]), f(p2[1]))
         minor_paths.append((poly, d, mw))
         # 건물
         for i in rng:
             for j in rng:
-                u0, v0 = i * su + mw / 2 + 1.2, j * sv + mw / 2 + 1.2
+                u0, v0 = i * su + ou + mw / 2 + 1.2, j * sv + ov + mw / 2 + 1.2
                 bw, bh = su - mw - 2.4, sv - mw - 2.4
                 cx, cy = toxy(u0 + bw / 2, v0 + bh / 2)
                 if not (-20 < cx < W + 20 and -20 < cy < H + 20):
@@ -150,9 +180,10 @@ def build():
         out.append('<path fill="%s" stroke="#8C8C8C" stroke-width=".35" d="%s"/>' % (g, ''.join(ds)))
     # 물 · 빈 땅 · 철길
     out.append('<polygon points="%s" fill="#8A8A8A"/>' % pts(water))
+    sl = (530 - 448) / 390   # 물 위 줄무늬는 L5와 평행
     for k in range(7):
-        y = 404 + k * 17
-        out.append('<path d="M%s %sL%s %s" stroke="#A3A3A3" stroke-width="2.2"/>' % (f(-5), f(y), f(40 + k * 4), f(y - 3)))
+        y = 404 + k * 17; x2 = 40 + k * 4
+        out.append('<path d="M%s %sL%s %s" stroke="#A3A3A3" stroke-width="2.2"/>' % (f(-5), f(y), f(x2), f(y + (x2 + 5) * sl)))
     out.append('<polygon points="%s" fill="#CBCBCB"/>' % pts(field))
     dx, dy = rail_b[0] - rail_a[0], rail_b[1] - rail_a[1]; L = math.hypot(dx, dy); ux, uy = dx / L, dy / L; nx, ny = -uy, ux
     for off in (-5.5, -2, 2, 5.5):
@@ -162,7 +193,7 @@ def build():
         cx, cy = rail_a[0] + ux * k, rail_a[1] + uy * k
         tk += 'M%s %sL%s %s' % (f(cx + nx * 7), f(cy + ny * 7), f(cx - nx * 7), f(cy - ny * 7))
     out.append('<path d="%s" stroke="#9A9A9A" stroke-width=".5"/>' % tk)
-    out.append('<path d="M%s %sL%s %s" stroke="#5E5E5E" stroke-width="2.4"/>' % (f(rail_a[0] + nx * 9 - 4), f(rail_a[1] + ny * 9), f(rail_b[0] + nx * 9), f(rail_b[1] + ny * 9)))
+    out.append('<path d="M%s %sL%s %s" stroke="#5E5E5E" stroke-width="2.4"/>' % (f(rail_a[0] + nx * 9), f(rail_a[1] + ny * 9), f(rail_b[0] + nx * 9), f(rail_b[1] + ny * 9)))
     # 큰 길 (테두리 + 길)
     for line, w in major:
         d = 'M' + 'L'.join('%s %s' % (f(x), f(y)) for x, y in line)
@@ -178,16 +209,17 @@ def build():
         if kind == 'row':
             sv = sv * 2
         a_ = math.radians(ang); ca_, sa_ = math.cos(a_), math.sin(a_)
-        u = px * ca_ + py * sa_; v = -px * sa_ + py * ca_     # 점 → 격자 좌표
-        i = math.floor(u / su); j = math.floor(v / sv)
+        ou, ov = PH.get(ri, (0, 0))
+        u = px * ca_ + py * sa_ - ou; v = -px * sa_ + py * ca_ - ov     # 점 → 격자 좌표
+        i = round(u / su - nu / 2); j = round(v / sv - nv / 2)      # (px, py)는 구역 가운데
         h = mw / 2 + .4
-        u0, u1 = i * su + h, (i + nu) * su - h
-        v0, v1 = j * sv + h, (j + nv) * sv - h
+        u0, u1 = i * su + h + ou, (i + nu) * su - h + ou
+        v0, v1 = j * sv + h + ov, (j + nv) * sv - h + ov
         return [(uu * ca_ - vv * sa_, uu * sa_ + vv * ca_) for uu, vv in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
-    Z1 = block(0, 182, 30, 2, 2)      # 왼쪽 위 큰 구역 (블록 2x2)
-    Z2 = block(3, 330, 150, 1, 1)     # 가운데 위
-    Z3 = block(3, 540, 262, 2, 1)     # 오른쪽
-    Z4 = block(2, 312, 372, 2, 2)     # 원이 퍼지는 곳
+    Z1 = block(0, 174.2, 51.3, 2, 2)      # 왼쪽 위 큰 구역 (블록 2x2)
+    Z2 = block(0, 316.9, 143.7, 1, 1)     # 가운데 위 (이 자리는 왼쪽 위 동네 격자)
+    Z3 = block(3, 552.0, 255.8, 2, 1)     # 오른쪽
+    Z4 = block(2, 324.9, 390.7, 2, 2)     # 원이 퍼지는 곳
     def cen(z):
         return (sum(p[0] for p in z) / len(z), sum(p[1] for p in z) / len(z))
     c1, c2, c3, c4 = cen(Z1), cen(Z2), cen(Z3), cen(Z4)
