@@ -184,7 +184,7 @@ def build():
         u0, u1 = i * su + h, (i + nu) * su - h
         v0, v1 = j * sv + h, (j + nv) * sv - h
         return [(uu * ca_ - vv * sa_, uu * sa_ + vv * ca_) for uu, vv in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
-    Z1 = block(0, 150, 20, 2, 2)      # 왼쪽 위 큰 구역 (블록 2x2)
+    Z1 = block(0, 182, 30, 2, 2)      # 왼쪽 위 큰 구역 (블록 2x2)
     Z2 = block(3, 330, 150, 1, 1)     # 가운데 위
     Z3 = block(3, 540, 262, 2, 1)     # 오른쪽
     Z4 = block(2, 312, 372, 2, 2)     # 원이 퍼지는 곳
@@ -193,7 +193,7 @@ def build():
     c1, c2, c3, c4 = cen(Z1), cen(Z2), cen(Z3), cen(Z4)
     lines = [(c4, c1), (c4, c2), (c4, c3), (c1, c2), (c2, c3), (c1, (-10, 86)), (c1, (262, -10)), (c2, (478, -10)), (c3, (610, 236))]
     d = ''.join('M%s %sL%s %s' % (f(a[0]), f(a[1]), f(b[0]), f(b[1])) for a, b in lines)
-    out.append('<path d="%s" stroke="%s" stroke-width="5" fill="none" stroke-linecap="round"/>' % (d, BLUE))
+    out.append('<path d="%s" stroke="%s" stroke-width="3" fill="none" stroke-linecap="round"/>' % (d, BLUE))
     for z in (Z1, Z2, Z3, Z4):
         out.append('<polygon points="%s" fill="%s"/>' % (pts(z), BLUE))
     for r in (62, 122, 196):
@@ -207,7 +207,7 @@ def build():
             rr = r if k % 2 == 0 else r * .4
             p.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
         return 'M' + 'L'.join('%s %s' % (f(x), f(y)) for x, y in p) + 'Z'
-    stars = [(c4[0], c4[1], 14), (92, 250, 10), (470, 64, 10)]   # 별은 세 개만 (원 가운데 + 두 곳)
+    stars = [(c4[0], c4[1], 14), (92, 250, 10), (470, 64, 10), (238, 146, 10)]   # 별은 네 개 (원 가운데 + 세 곳)
     out.append('<path fill="#111111" d="%s"/>' % ''.join(star(*s) for s in stars))
     out.append('</svg>')
     return ''.join(out)
