@@ -5,6 +5,10 @@ PC 틀 1200 x 848 (참고 사진 16), 폰 틀 506 x 1092 (참고 사진 17).
 """
 import math
 import make_map
+import json, os
+_TL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'text_layout.json')
+TL = json.load(open(_TL)) if os.path.exists(_TL) and os.environ.get('FREEZE') != '0' else None   # 글자를 그림(SVG) 글자로 얼린 자리 (freeze.sh로 만듦)
+SEL_FS = 8.45   # 소개글 글자 크기 = 선택 모양 링크 크기 기준
 
 BLUE = '#4790DD'
 SIGN_BLUE = '#4790DD'
@@ -46,6 +50,9 @@ def sel_svg(s, ls=.027, font='fonts/Pretendard-Regular.woff2'):
         gs[g].draw(TransformPen(pen, (1, 0, 0, -1, cx, asc)))
         cx += ft['hmtx'][g][0] + ls * U
     W, H = cx, asc + desc
+    if TL:   # 얼린 글자 모드: px로 고정 (글자 크기 설정에 안 흔들리게)
+        return ('<svg class="p-sel-t" viewBox="0 0 %g %g" style="width:%.3fpx;height:%.3fpx;vertical-align:%.3fpx" aria-hidden="true">'
+                '<path fill="currentColor" d="%s"/></svg>') % (W, H, W / U * SEL_FS, H / U * SEL_FS, -desc / U * SEL_FS, pen.getCommands())
     return ('<svg class="p-sel-t" viewBox="0 0 %g %g" style="width:calc(%.4fem * var(--tz));height:calc(%.4fem * var(--tz));vertical-align:calc(%.4fem * var(--tz))" aria-hidden="true">'
             '<path fill="currentColor" d="%s"/></svg>') % (W, H, W / U, H / U, -desc / U, pen.getCommands())
 
@@ -168,6 +175,23 @@ SIGN_X_M = [144, 222, 300, 378]   # 폰도 줄 사이 78로 똑같이
 SIGN_BOTTOM_M = 1062
 
 
+
+
+def esc(t):
+    return t.replace('&', '&amp;').replace('<', '&lt;')
+
+
+def tx_svgs(key):
+    # 얼린 자리대로 그림(SVG) 글자: PC·폰 배치 두 장 (data-l로 하나만 보임). 그림 속 글자는 앱 '글자 크기' 설정에 안 바뀜
+    out = []
+    for L in ('d', 'm'):
+        b = TL[L][key]
+        ws = ''.join('<text x="%g" y="%g" font-size="%g" font-weight="%s" fill="%s"%s>%s</text>' % (
+            w['x'], w['y'], w['fs'], w['fw'], w['c'], (' style="letter-spacing:%gpx"' % w['ls']) if w['ls'] else '', esc(w['t'])) for w in b['words'])
+        out.append('<svg class="p-tx p-tx-%s" width="%g" height="%g" viewBox="0 0 %g %g" aria-hidden="true">%s</svg>' % (L, b['w'], b['h'], b['w'], b['h'], ws))
+    return ''.join(out)
+
+
 def tz_css(s):
     # 카톡·트위터 앱 안 브라우저 '글자 크기'(75%·125% 등)에 안 흔들리게: 글자 크기는 ÷ --tz, em 길이는 × --tz (--tz는 gen2.py CSS에서 브라우저가 키운 배율을 잼)
     s = re.sub(r'font-size:(\d*\.?\d+)px', r'font-size:calc(\1px / var(--tz))', s)
@@ -180,16 +204,31 @@ def build():
     parts = []
     css = []
 
-    parts.append('<div class="p p-logo"><span class="p-logo-t">%s<br>%s</span><span class="p-dots"><i></i><i></i><i></i></span></div>' % LOGO)
-    parts.append('<div class="p p-intro"><h3>%s</h3>%s</div>' % (HEADING, ''.join('<p>%s</p>' % s.replace('__SEL__', SEL_HTML) for s in INTRO)))
+    if TL:
+        parts.append('<div class="p p-logo" aria-label="%s %s"><span class="p-logo-t">%s</span><span class="p-dots"><i></i><i></i><i></i></span></div>' % (LOGO + (tx_svgs('logo'),)))
+    else:
+      parts.append('<div class="p p-logo"><span class="p-logo-t">%s<br>%s</span><span class="p-dots"><i></i><i></i><i></i></span></div>' % LOGO)
+    if TL:
+        parts.append('<div class="p p-intro">%s%s</div>' % (tx_svgs('intro'), SEL_HTML))
+    else:
+        parts.append('<div class="p p-intro"><h3>%s</h3>%s</div>' % (HEADING, ''.join('<p>%s</p>' % s.replace('__SEL__', SEL_HTML) for s in INTRO)))
     parts.append('<div class="p p-map">%s</div>' % make_map.build())
     parts.append('<audio class="p-bgm" loop preload="none" src="%s"></audio>' % BGM_SRC)
-    parts.append('<div class="p p-date">%s<br>%s</div>' % DATE)
-    parts.append('<div class="p p-hall">%s</div>' % HALL)
+    if TL:
+        parts.append('<div class="p p-date">%s</div>' % tx_svgs('date'))
+        parts.append('<div class="p p-hall">%s</div>' % tx_svgs('hall'))
+    else:
+        parts.append('<div class="p p-date">%s<br>%s</div>' % DATE)
+        parts.append('<div class="p p-hall">%s</div>' % HALL)
     li = lambda items, start: ''.join('<li><b>%d -</b> %s</li>' % (start + i, s) for i, s in enumerate(items))
-    parts.append('<ol class="p p-list p-l1">%s</ol>' % li(LIST1, 1))
-    parts.append('<ol class="p p-list p-l2">%s</ol>' % li(LIST2, 9))
-    parts.append('<div class="p p-tab"><span>%s</span></div>' % TAB)
+    if TL:
+        parts.append('<div class="p p-list p-l1">%s</div>' % tx_svgs('l1'))
+        parts.append('<div class="p p-list p-l2">%s</div>' % tx_svgs('l2'))
+        parts.append('<div class="p p-tab"><span>%s</span></div>' % tx_svgs('tab'))
+    else:
+        parts.append('<ol class="p p-list p-l1">%s</ol>' % li(LIST1, 1))
+        parts.append('<ol class="p p-list p-l2">%s</ol>' % li(LIST2, 9))
+        parts.append('<div class="p p-tab"><span>%s</span></div>' % TAB)
     for i, (svg, w, L) in enumerate(signs):
         parts.append('<div class="p p-s p-s%d">%s</div>' % (i + 1, svg))
     parts.append('<div class="p p-tiny p-t1">%s</div>' % tiny_col(signs[3][2]))
@@ -269,6 +308,15 @@ def build():
 .pst[data-l=m] .p-tab{width:14px;height:68px;}
 .p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
 '''.replace('__FONT__', FONT).replace('__BLUE__', BLUE)
+    if TL:   # 얼린 글자: 선택 모양 링크는 글자 크기(em) 대신 px로 고정하고 소개글 안 제자리에 놓음
+        base = '\n'.join(re.sub(r'(?<![\w.#-])(-?\d*\.?\d+)em\b', lambda m: '%.3fpx' % (float(m.group(1)) * SEL_FS), ln) if '.p-sel' in ln else ln for ln in base.split('\n'))
+        base = base.replace('.p-sel.p-press{display:inline-block;line-height:1.19;', '.p-sel.p-press{display:inline-block;line-height:%.3fpx;' % (1.19 * SEL_FS))
+        base += '.p-tx{display:block;overflow:visible;}\n.pst[data-l=d] .p-tx-m,.pst[data-l=m] .p-tx-d{display:none;}\n.p-tab span{padding-left:0;letter-spacing:0;}\n.pst .p-intro .p-sel{position:absolute;line-height:0;font-size:0;}.pst .p-intro .p-sel .p-sel-t{display:block;}\n'
+        for L in ('d', 'm'):
+            pre = '.pst[data-l=%s] ' % L
+            base += pre + '.p-intro{height:%gpx;}\n' % TL[L]['intro']['h']
+            s = TL[L]['intro']['sel']
+            base += pre + '.p-intro .p-sel{left:%gpx;top:%gpx;}\n' % (s['x'], s['y'])
     base = tz_css(base)
     html = '<div class="pst" data-l="d" aria-hidden="true"><div class="pst-sp"><div class="pst-c">%s</div></div></div>' % ''.join(parts)
     return base + '\n'.join(css) + '\n', html
