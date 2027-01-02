@@ -494,7 +494,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   }
   /* 지도 원: 큰 별 가운데서 세 줄이 살짝씩 차례로 나타나 거의 붙어서 퍼지다가, 시간이 갈수록 줄 사이 간격이 벌어지며 사라짐 → 잠깐 쉬고 다시 (JS로만)
      RING_DELAY: 줄마다 늦게 출발하는 시간(ms), RING_SPREAD: 끝에서 줄 사이 간격 */
-  var RING_MS = 2600, RING_DELAY = 300, RING_REST = 500, RING_MAX = 210, RING_MIN = 8, RING_SPREAD = 14;
+  var RING_MS = 2600, RING_DELAY = 170, RING_REST = 500, RING_MAX = 210, RING_MIN = 8, RING_SPREAD = 14;
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
