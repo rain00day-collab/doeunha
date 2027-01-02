@@ -202,7 +202,7 @@ def build():
 .p-ring,.p-star{pointer-events:none;}
 .p-view{cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .p-bgm-hit{cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.p-star{transition:fill .9s cubic-bezier(.45,0,.55,1);}   /* 하양↔검정 천천히 부드럽게 */
+.p-star{transition:fill .45s cubic-bezier(.45,0,.55,1);}   /* 하양↔검정 천천히 부드럽게 */
 .p-bgm-on .p-star{fill:#fff;}
 .p-date,.p-hall{font-size:21.5px;line-height:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;}
 .p-list{list-style:none;font-size:9.4px;line-height:10.6px;font-weight:300;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
