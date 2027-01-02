@@ -92,7 +92,10 @@ def strip(cells):
             g.append('<circle cx="%s" cy="%s" r="17.5" fill="%s"/>' % (f(x + w / 2), f(cy), SIGN_BLUE))
             g.append('<text x="%s" y="%s" font-size="%d" font-weight="700" fill="#fff" text-anchor="middle" font-family="%s">%s</text>' % (f(x + w / 2), f(cy + fs * .36), fs, SFONT, val))
         elif kind == 'text':
-            g.append('<svg x="%d" y="%d" width="%d" height="%d"><text x="4" y="30" font-size="22" font-weight="700" fill="#111" font-family="%s">%s</text></svg>' % (x, y0, w, T, SFONT, val))
+            if val == 'All works':   # 누르면 작아지는 글자라 선 모양으로 (글자면 작아질 때 떨림)
+                g.append('<svg x="%d" y="%d" width="%d" height="%d"><path class="p-works-t" fill="#111" d="%s"/></svg>' % (x, y0, w, T, text_path(val, 22, 4, 30)))
+            else:
+                g.append('<svg x="%d" y="%d" width="%d" height="%d"><text x="4" y="30" font-size="22" font-weight="700" fill="#111" font-family="%s">%s</text></svg>' % (x, y0, w, T, SFONT, val))
         elif kind == 'text2':
             a, b = val
             g.append('<svg x="%d" y="%d" width="%d" height="%d"><text font-size="18" font-weight="700" fill="#111" font-family="%s"><tspan x="4" y="19">%s</tspan><tspan x="4" y="38">%s</tspan></text></svg>' % (x, y0, w, T, SFONT, a, b.replace('&', '&amp;')))
@@ -219,7 +222,7 @@ def build():
 .p-ring,.p-star{pointer-events:none;}
 .p-press{transition:transform .3s cubic-bezier(.3,.7,.4,1);transform-origin:center;transform-box:fill-box;}
 .p-press.is-hov{transform:scale(.93);}
-.p-press,.p-press text{text-rendering:geometricPrecision;will-change:transform;}   /* 글자가 작아지는 동안 부들부들 떨지 않게 */
+.p-press,.p-press text{text-rendering:geometricPrecision;}   /* 글자가 작아지는 동안 떨지 않게 (will-change는 글자가 흐려져서 뺌) */
 .p-star.p-press{transition:fill .45s cubic-bezier(.45,0,.55,1),transform .45s cubic-bezier(.35,0,.25,1);}
 .p-star.p-press.is-hov{transform:scale(.8);}   /* 별: .93은 티 안 나고 .72는 확 작아진다고 함 */
 .p-sel.p-press{display:inline-block;line-height:1.19;padding:0;vertical-align:baseline;box-shadow:0 .08em 0 0 rgba(71,144,221,.26),0 -.08em 0 0 rgba(71,144,221,.26);}   /* 작아질 수 있게 inline-block, 줄 간격은 그대로 */

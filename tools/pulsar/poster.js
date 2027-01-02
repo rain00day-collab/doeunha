@@ -136,8 +136,8 @@
      ① 포스터가 화면 위로 완전히 올라가 흰 바탕만 남음 → 잠깐 쉼 → ② 파란 종이가 한 장 팔랑… 또 한 장 팔랑… 팔랑팔랑 우르르 쌓여 화면을 다 덮음
      → 잠깐 쉼 → ③ 쿠당탕 흔들림(가장자리로 흰색이 비침) → ④ 옆에서 흰 말풍선 → ⑤ 파란 바탕이 말풍선째 위로 걷히며 포스터로 돌아옴
      종이 모양·자리는 매번 같음(SEED). 크기·위치는 화면 짧은 변 기준 비율 */
-  var OOPS = { UP_MS0: 1100, WAIT1: 300, GAPS: [2100, 700, 460, 340], GAP_K: .88, GAP_MIN: 70, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 2.3, SECOND_K: 1.5,
-               WAIT2: 700, SHAKE_MS: 650, WAIT3: 1000, BUB_MS: 380, HOLD_MS: 1400, IN_MS: 300, UP_MS: 1200, SEED: 7,
+  var OOPS = { UP_MS0: 1100, WAIT1: 900, GAPS: [2100, 700, 460, 340], GAP_K: .86, GAP_MIN: 48, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 2.3, SECOND_K: 1.5,
+               WAIT2: 700, SHAKE_MS: 650, WAIT3: 1000, BUB_MS: 270, HOLD_MS: 1400, IN_MS: 220, UP_MS: 1200, SEED: 7,
                TEXT: ['Sorry,', 'not open yet!'] };
   var SVGNS = 'http://www.w3.org/2000/svg', BLUE_P = '#4790DD';
   var oops = document.createElement('div');
@@ -212,7 +212,7 @@
     layer.appendChild(fill);
     var T_FILL = tLand + 60, T_SHAKE = tLand + OOPS.WAIT2, T_BUB = T_SHAKE + OOPS.SHAKE_MS + OOPS.WAIT3, T_IN = T_BUB + OOPS.BUB_MS + OOPS.HOLD_MS, T_UP = T_IN + OOPS.IN_MS * .75, T_END = T_UP + OOPS.UP_MS;
     // 말풍선: 사용자가 준 그림 모양 그대로(둘째 그림, 좌표 1300×910 기준, 그림에서 글자 폭 505). 글자 폭을 재서 그 비율로 크기 정함
-    var fs = Math.max(11, Math.min(S * .034, 16));
+    var fs = Math.max(11, Math.min(S * .034 * (H > W ? 1.12 : 1), 16));   // 폰(세로 화면)은 말풍선 살짝 크게
     var bub = el('g', { opacity: 0 }); svg.appendChild(bub);
     var texts = OOPS.TEXT.map(function(s){
       var tx = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': fs.toFixed(1), 'font-weight': 500, fill: '#000' });
@@ -229,11 +229,14 @@
     bub.insertBefore(el('path', { d: d, fill: '#fff', stroke: '#000', 'stroke-width': (4.2 * k).toFixed(2), 'stroke-linejoin': 'round' }), texts[0]);
     texts.forEach(function(tx, n){ tx.setAttribute('x', (gx + 633 * k).toFixed(1)); tx.setAttribute('y', (gy + (n ? 516 : 418) * k).toFixed(1)); });
     var tipx = gx + 177 * k, tipy = gy + 754 * k;
-    var Y = H + 4, t0 = performance.now(), ox = tipx, oy = tipy;
+    var Y = H + 4, t0 = performance.now(), ox = tipx, oy = tipy, curH = H;
+    function onRs(){ curH = pst.clientHeight; }                               // 화면 높이는 크기 바뀔 때만 잼 (매 프레임 재면 버벅임)
+    window.addEventListener('resize', onRs);
+    sp.style.willChange = 'transform';                                        // 포스터를 통째로 한 장처럼 움직여서 부드럽게
     function step(now){
       var tt = now - t0;
       // 포스터가 화면 위로 완전히 올라갔다가(흰 바탕), 끝에 다시 내려와 제자리로
-      Y = pst.clientHeight + 4;
+      Y = curH + 4;
       var y = tt < OOPS.UP_MS0 ? Y * ease(tt / OOPS.UP_MS0) : Y;
       if (tt >= T_UP) y = Y * (1 - easeUp(Math.min(1, (tt - T_UP) / OOPS.UP_MS)));
       sp.style.transform = y ? 'translateY(' + (-y).toFixed(1) + 'px)' : '';
@@ -253,7 +256,7 @@
         var JX = [0, .9, -.7, .5, -1, .8, -.4, .7, -.6, .3, 0], JY = [0, -.4, .6, -.8, .3, -.5, .9, -.2, .4, -.6, 0];
         var fk = u * (JX.length - 1), k0 = Math.floor(fk), fr = fk - k0, sm = fr * fr * (3 - 2 * fr), k1 = Math.min(JX.length - 1, k0 + 1);
         var sx = JX[k0] + (JX[k1] - JX[k0]) * sm, sy = JY[k0] + (JY[k1] - JY[k0]) * sm;
-        shake.setAttribute('transform', 'translate(' + (A * sx).toFixed(1) + ' ' + (A * .35 * sy).toFixed(1) + ')');
+        shake.setAttribute('transform', 'translate(' + (A * sx).toFixed(1) + ' ' + (A * .35 * Math.max(1, H / W) * sy).toFixed(1) + ')');   // 폰은 화면이 세로로 길어서 상하를 그만큼 키워야 보임
       } else shake.removeAttribute('transform');
       // 말풍선: 꼬리 쪽에서 쑥 부풀어 나와 살짝 넘쳤다가 말랑하게 자리 잡음
       if (tt >= T_BUB) {
@@ -270,11 +273,11 @@
       }
       // 걷히기: 파란 바탕 아래쪽 끝이 위로 올라가며 포스터가 드러남(말풍선도 같이)
       if (tt >= T_UP) {
-        var cut = (pst.clientHeight * easeUp(Math.min(1, (tt - T_UP) / OOPS.UP_MS))).toFixed(1);
+        var cut = (curH * easeUp(Math.min(1, (tt - T_UP) / OOPS.UP_MS))).toFixed(1);
         oops.style.clipPath = oops.style.webkitClipPath = 'inset(0 0 ' + cut + 'px 0)';
       }
       if (tt < T_END) requestAnimationFrame(step);
-      else { oops.style.display = 'none'; oops.innerHTML = ''; oops.style.clipPath = oops.style.webkitClipPath = ''; sp.style.transform = ''; oopsOn = false; }
+      else { window.removeEventListener('resize', onRs); sp.style.willChange = ''; oops.style.display = 'none'; oops.innerHTML = ''; oops.style.clipPath = oops.style.webkitClipPath = ''; sp.style.transform = ''; oopsOn = false; }
     }
     requestAnimationFrame(step);
   }
@@ -282,12 +285,18 @@
   if (works) works.addEventListener('click', function(e){ e.preventDefault(); playOops(); });
   window.__playOops = playOops;
   /* 누를 수 있는 곳 표시: 컴에서는 마우스를 올리면, 폰에서는 누르는 동안 살짝 작아짐 */
-  function pressable(trigger, target){
-    if (!trigger || !target) return;
-    target.classList.add('p-press');
-    function on(){ target.classList.add('is-hov'); } function off(){ target.classList.remove('is-hov'); }
+  function pressable(trigger, targets){
+    if (!trigger) return;
+    targets = [].concat(targets).filter(Boolean);
+    if (!targets.length) return;
+    targets.forEach(function(t){ t.classList.add('p-press'); });
+    var box = null;
+    function on(){ if (!box) box = trigger.getBoundingClientRect(); targets.forEach(function(t){ t.classList.add('is-hov'); }); }
+    function off(){ box = null; document.removeEventListener('pointermove', watch); targets.forEach(function(t){ t.classList.remove('is-hov'); }); }
+    // 작아지면서 마우스가 가장자리에서 벗어났다 들어왔다 반복하면 덜덜 떨림(지진) → 처음 칸 크기 안에 마우스가 있으면 계속 작은 상태
+    function watch(e){ if (!box || e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) off(); }
     trigger.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') on(); });
-    trigger.addEventListener('pointerleave', off);
+    trigger.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse' && box) document.addEventListener('pointermove', watch); else off(); });
     trigger.addEventListener('pointerdown', on);
     trigger.addEventListener('pointerup', function(e){ if (e.pointerType !== 'mouse') off(); });
     trigger.addEventListener('pointercancel', off);
@@ -295,7 +304,7 @@
   pressable(cv.querySelector('.p-bgm-hit'), cv.querySelector('.p-star'));
   pressable(cv.querySelector('.p-view'), cv.querySelector('.p-view .p-view-t'));   // View는 회색 칸은 그대로, 흰 글자만 작아짐
   pressable(cv.querySelector('.p-sel'), cv.querySelector('.p-sel'));
-  if (works) pressable(works, works.querySelector('svg'));
+  if (works) pressable(works, [works.querySelector('svg g > path'), works.querySelector('.p-works-t')]);   // All works: 칸·선은 그대로, 화살표와 글자만
   window.__pstLayout = function(){ lay(); ringStart(); };
   window.addEventListener('resize', lay);
   lay();
