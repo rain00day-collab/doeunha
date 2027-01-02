@@ -590,8 +590,8 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
      ① 포스터가 화면 위로 완전히 올라가 흰 바탕만 남음 → 잠깐 쉼 → ② 파란 종이가 한 장 팔랑… 또 한 장 팔랑… 팔랑팔랑 우르르 쌓여 화면을 다 덮음
      → 잠깐 쉼 → ③ 쿠당탕 흔들림(가장자리로 흰색이 비침) → ④ 옆에서 흰 말풍선 → ⑤ 파란 바탕이 말풍선째 위로 걷히며 포스터로 돌아옴
      종이 모양·자리는 매번 같음(SEED). 크기·위치는 화면 짧은 변 기준 비율 */
-  var OOPS = { UP_MS0: 1100, WAIT1: 900, GAPS: [2100, 700, 460, 340], GAP_K: .86, GAP_MIN: 48, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 2.3, SECOND_K: 1.5,
-               WAIT2: 700, SHAKE_MS: 650, WAIT3: 1300, BUB_MS: 270, HOLD_MS: 1400, IN_MS: 220, UP_MS: 1200, SEED: 7,
+  var OOPS = { UP_MS0: 1100, WAIT1: 900, GAPS: [2100, 700, 420, 300], GAP_K: .8, GAP_MIN: 40, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 1.9, SECOND_K: 1.5,
+               WAIT2: 700, SHAKE_MS: 650, WAIT3: 1300, BUB_MS: 340, HOLD_MS: 1400, IN_MS: 220, UP_MS: 1200, SEED: 7,
                TEXT: ['Sorry,', 'not open yet!'] };
   var SVGNS = 'http://www.w3.org/2000/svg', BLUE_P = '#4790DD';
   var oops = document.createElement('div');
@@ -649,14 +649,15 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     var shake = el('g', {}); svg.appendChild(shake);                       // 흔들리는 파란 층 (화면 밖으로 안 넘치게 잘라서, 흔들면 가장자리로 흰색이 비침)
     var defs = el('defs', {}); var cp = el('clipPath', { id: 'p-oops-clip' }); cp.appendChild(el('rect', { x: 0, y: 0, width: W, height: H })); defs.appendChild(cp); svg.insertBefore(defs, shake);
     var layer = el('g', { 'clip-path': 'url(#p-oops-clip)' }); shake.appendChild(layer);
-    var papers = [], t = OOPS.UP_MS0 + OOPS.WAIT1, tLand = 0;
+    var UP0 = H > W ? OOPS.UP_MS0 * .78 : OOPS.UP_MS0;   // 폰(세로 화면)은 올라가는 게 느려 보여서 조금 빠르게
+    var papers = [], t = UP0 + OOPS.WAIT1, tLand = 0;
     for (var i = 0; i < OOPS.N + COVER.length; i++) {
       var p = paper(W, H, S, i, R); p.__t = t; layer.appendChild(p); papers.push(p);
       var g = Math.min(1, i / 24), top = p.__c[1] + p.__h * .9 + S * .06;
       p.__fall = top;
       p.__dur = (OOPS.FALL0 + (OOPS.FALL1 - OOPS.FALL0) * Math.pow(g, .7)) * (.75 + .25 * Math.min(1.4, top / H)) * (i === 0 ? OOPS.FIRST_K : i === 1 ? OOPS.SECOND_K : 1);
       p.__sw = p.__dur / 1400 * (.9 + R() * .2);                          // 지그재그 왕복 횟수: 모든 종이 같은 느린 박자(왕복 약 1.6초). 빠르면 탱글탱글해 보임
-      p.__amp = S * .13 * (.85 + R() * .3);                                // 좌우로 크게 (처음 종이도 다른 종이와 똑같이)
+      p.__amp = S * (i === 0 ? .21 : .13) * (.85 + R() * .3);   // 첫 장은 좌우로 더 넓게                                // 좌우로 크게 (처음 종이도 다른 종이와 똑같이)
       p.__ph = R(); p.__dir = R() < .5 ? -1 : 1;
       tLand = Math.max(tLand, t + p.__dur);
       var gp = i < OOPS.GAPS.length ? OOPS.GAPS[i] : Math.max(OOPS.GAP_MIN, OOPS.GAPS[OOPS.GAPS.length - 1] * Math.pow(OOPS.GAP_K, i - OOPS.GAPS.length + 1));
@@ -666,32 +667,43 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     layer.appendChild(fill);
     var T_FILL = tLand + 60, T_SHAKE = tLand + OOPS.WAIT2, T_BUB = T_SHAKE + OOPS.SHAKE_MS + OOPS.WAIT3, T_IN = T_BUB + OOPS.BUB_MS + OOPS.HOLD_MS, T_UP = T_IN + OOPS.IN_MS * .75, T_END = T_UP + OOPS.UP_MS;
     // 말풍선: 사용자가 준 그림 모양 그대로(둘째 그림, 좌표 1300×910 기준, 그림에서 글자 폭 505). 글자 폭을 재서 그 비율로 크기 정함
-    var fs = Math.max(11, Math.min(S * .034 * (H > W ? 1.12 : 1), 16));   // 폰(세로 화면)은 말풍선 살짝 크게
-    var bub = el('g', { opacity: 0 }); svg.appendChild(bub);
+    // 말풍선은 따로 한 장(bsvg)에 그려서, 도중에 창 크기가 바뀌면 그 화면에 맞게 다시 자리 잡음
+    var bsvg = el('svg', { width: '100%', height: '100%', viewBox: '0 0 ' + W + ' ' + H });
+    bsvg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none;';
+    oops.appendChild(bsvg);
+    var bub = el('g', { opacity: 0 }); bsvg.appendChild(bub);
+    var bpath = el('path', { fill: '#fff', stroke: '#000', 'stroke-linejoin': 'round' }); bub.appendChild(bpath);
     var texts = OOPS.TEXT.map(function(s){
-      var tx = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': fs.toFixed(1), 'font-weight': 500, fill: '#000' });
+      var tx = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 500, fill: '#000' });
       tx.style.fontFamily = getComputedStyle(cv).fontFamily; tx.textContent = s; bub.appendChild(tx); return tx;
     });
-    var tw = 0; texts.forEach(function(tx){ try { tw = Math.max(tw, tx.getComputedTextLength()); } catch (er) {} });
-    if (!tw) tw = fs * 6.4;
-    var k = tw / 505, gx = Math.max(W * .07, 16) - 138 * k, gy = H * .56 - 472 * k;   // 그림(1300×910 기준) 속 말풍선 왼쪽 끝 138, 가운데 높이 472
-    function P(x, y){ return (gx + x * k).toFixed(1) + ' ' + (gy + y * k).toFixed(1); }
     var BUB_D = [['M', 243, 657], ['C', 170, 610, 138, 545, 138, 472], ['C', 138, 300, 300, 210, 633, 210], ['C', 960, 210, 1128, 300, 1128, 472],
       ['C', 1128, 640, 960, 735, 633, 735], ['C', 480, 735, 370, 716, 290, 682], ['C', 250, 710, 200, 745, 177, 754],
       ['C', 192, 737, 225, 700, 236, 680], ['C', 242, 668, 245, 660, 243, 657]];
-    var d = BUB_D.map(function(s){ var o = s[0]; for (var n = 1; n < s.length; n += 2) o += (n > 1 ? ' ' : '') + P(s[n], s[n + 1]); return o; }).join(' ') + 'Z';
-    bub.insertBefore(el('path', { d: d, fill: '#fff', stroke: '#000', 'stroke-width': (4.2 * k).toFixed(2), 'stroke-linejoin': 'round' }), texts[0]);
-    texts.forEach(function(tx, n){ tx.setAttribute('x', (gx + 633 * k).toFixed(1)); tx.setAttribute('y', (gy + (n ? 516 : 418) * k).toFixed(1)); });
-    var tipx = gx + 177 * k, tipy = gy + 754 * k;
-    var Y = H + 4, t0 = performance.now(), ox = tipx, oy = tipy, curH = H;
-    function onRs(){ curH = pst.clientHeight; }                               // 화면 높이는 크기 바뀔 때만 잼 (매 프레임 재면 버벅임)
+    var k, gx, gy, tipx, tipy, curW = W, curH = H;
+    function layoutBub(Wc, Hc){
+      var Sc = Math.min(Wc, Hc), fs = Math.max(11, Math.min(Sc * .034 * (Hc > Wc ? 1.12 : 1), 16));   // 폰(세로 화면)은 말풍선 살짝 크게
+      texts.forEach(function(tx){ tx.setAttribute('font-size', fs.toFixed(1)); });
+      var tw = 0; texts.forEach(function(tx){ try { tw = Math.max(tw, tx.getComputedTextLength()); } catch (er) {} });
+      if (!tw) tw = fs * 6.4;
+      k = tw / 505; gx = Math.max(Wc * .07, 16) - 138 * k; gy = Hc * .56 - 472 * k;   // 그림(1300×910 기준) 속 말풍선 왼쪽 끝 138, 가운데 높이 472
+      function P(x, y){ return (gx + x * k).toFixed(1) + ' ' + (gy + y * k).toFixed(1); }
+      bpath.setAttribute('d', BUB_D.map(function(s){ var o = s[0]; for (var n = 1; n < s.length; n += 2) o += (n > 1 ? ' ' : '') + P(s[n], s[n + 1]); return o; }).join(' ') + 'Z');
+      bpath.setAttribute('stroke-width', (4.2 * k).toFixed(2));
+      texts.forEach(function(tx, n){ tx.setAttribute('x', (gx + 633 * k).toFixed(1)); tx.setAttribute('y', (gy + (n ? 516 : 418) * k).toFixed(1)); });
+      tipx = gx + 177 * k; tipy = gy + 754 * k;
+      bsvg.setAttribute('viewBox', '0 0 ' + Wc + ' ' + Hc);
+    }
+    layoutBub(W, H);
+    var Y = H + 4, t0 = performance.now();
+    function onRs(){ curW = pst.clientWidth; curH = pst.clientHeight; layoutBub(curW, curH); }   // 화면 크기는 바뀔 때만 잼 (매 프레임 재면 버벅임)
     window.addEventListener('resize', onRs);
     sp.style.willChange = 'transform';                                        // 포스터를 통째로 한 장처럼 움직여서 부드럽게
     function step(now){
       var tt = now - t0;
       // 포스터가 화면 위로 완전히 올라갔다가(흰 바탕), 끝에 다시 내려와 제자리로
       Y = curH + 4;
-      var y = tt < OOPS.UP_MS0 ? Y * ease(tt / OOPS.UP_MS0) : Y;
+      var y = tt < UP0 ? Y * ease(tt / UP0) : Y;
       if (tt >= T_UP) y = Y * (1 - easeUp(Math.min(1, (tt - T_UP) / OOPS.UP_MS)));
       sp.style.transform = y ? 'translateY(' + (-y).toFixed(1) + 'px)' : '';
       for (var i = 0; i < papers.length; i++) {
@@ -718,12 +730,12 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
         var b = Math.min(1, (tt - T_BUB) / OOPS.BUB_MS), D = gx + 1135 * k + 24;
         // 곡선 길(사용자 영상): 왼쪽 아래 밖에서 처음엔 옆으로 가다가 끝에서 위로 휘어 들어옴, 아주 살짝 지나쳤다 제자리
         // 나갈 땐 같은 길 거꾸로: 먼저 아래로 떨어지듯 휘었다가 왼쪽 밖으로
-        var u = b < 1 ? 1 + 1.7 * Math.pow(b - 1, 3) + .7 * Math.pow(b - 1, 2) : 1;  // 살짝만 넘치는 감속
+        var u = b < 1 ? 1 + 2 * Math.pow(b - 1, 3) + 1 * Math.pow(b - 1, 2) : 1;   // 살짝 넘쳤다 제자리 (너무 딱 멈추지도, 너무 출렁이지도 않게)
         if (tt >= T_IN) { var v = Math.min(1, (tt - T_IN) / OOPS.IN_MS); u = 1 - Math.pow(v, 2.4); }
-        var P0x = -D, P0y = (H - (gy + 472 * k)) * .55 + 30, Cx = P0x * .4, Cy = P0y * .66, w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u);
-        var dx = w0 * P0x + w1 * Cx, dy = w0 * P0y + w1 * Cy, bs = 1;
+        var P0x = -D, P0y = (curH - (gy + 472 * k)) * .55 + 30, out = tt >= T_IN, Cx = P0x * (out ? .4 : .22), Cy = P0y * (out ? .66 : .92), w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u);   // 들어올 땐 곡선 조금, 나갈 땐 거의 직선
+        var dx = w0 * P0x + w1 * Cx, dy = w0 * P0y + w1 * Cy;
         bub.setAttribute('opacity', 1);
-        bub.setAttribute('transform', 'translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ') translate(' + ox + ' ' + oy + ') scale(' + bs.toFixed(4) + ') translate(' + (-ox) + ' ' + (-oy) + ')');
+        bub.setAttribute('transform', 'translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ')');
       }
       // 걷히기: 파란 바탕 아래쪽 끝이 위로 올라가며 포스터가 드러남(말풍선도 같이)
       if (tt >= T_UP) {
