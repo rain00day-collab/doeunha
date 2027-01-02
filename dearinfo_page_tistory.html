@@ -145,9 +145,10 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   var DOT_WAIT = 100;    // 하얘진 뒤 흰 화면으로 머무는 시간 → 그다음 파란 점
   var DOT_MS   = 1000;   // 파란 점이 또렷해지는 시간
   var DOT_R    = 3;      // 파란 점 반지름(px)
-  var BLINK_MS = 2600;   // 또렷해진 뒤 깜빡이는 한 번(사라졌다 나타남) 시간
+  var BLINK_MS = 2000;   // 또렷해진 뒤 깜빡이는 한 번(사라졌다 나타남) 시간
   var BLINK_LOW = 0;     // 깜빡일 때 제일 흐려지는 정도(0 = 완전히 사라짐)
-  var BLINK_WAIT = 0;    // 또렷해진 뒤 파랗게 가만히 있다가 깜빡이기 시작하는 시간
+  var BLINK_WAIT = 0;    // (안 씀)
+  var BLINK_FIRST = 300; // 또렷해진 뒤 첫 깜빡임까지 파랗게 있는 시간 // 또렷해진 뒤 파랗게 가만히 있다가 깜빡이기 시작하는 시간
   var SHAPE    = 3;      // 번지는 모양 번호(고정). 다른 숫자로 바꾸면 다른 모양
   var BLUE = '#4790DD', WHITE = '#FFFFFF', NS = 'http://www.w3.org/2000/svg';
 
@@ -256,14 +257,13 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   function drawRest(now){
     var tt = now - restT - BLINK_WAIT;
     if (tt < 0) { dot.setAttribute('opacity', '1'); return; }
-    var k = (tt % BLINK_MS) / BLINK_MS, v;
+    var k = ((tt + BLINK_MS * .485 - BLINK_FIRST) % BLINK_MS) / BLINK_MS, v;
     // 파랗게 있는 시간(길게) → 부드럽게 사라짐 → 잠깐 없음(짧게) → 부드럽게 나타남
     function sm(a){ return .5 - .5 * Math.cos(Math.PI * a); }        // 사인 곡선처럼 아주 부드럽게
-    if (k < .36) v = 1;
-    else if (k < .61) v = 1 - sm((k - .36) / .25);
-    else if (k < .69) v = 0;
-    else if (k < .94) v = sm((k - .69) / .25);
-    else v = 1;
+    if (k < .485) v = 1;                                             // 파랑 약 0.97초
+    else if (k < .705) v = 1 - sm((k - .485) / .22);                 // 사라짐 0.44초
+    else if (k < .78) v = 0;                                          // 없음 0.15초
+    else v = sm((k - .78) / .22);                                     // 나타남 0.44초
     dot.setAttribute('opacity', (BLINK_LOW + (1 - BLINK_LOW) * v).toFixed(3));
   }
   /* ---- 3. 파란 점 누르면: 물감 방울처럼 또륵 떨어져 → 바닥에 선으로 쫙 → 잠깐 머물다 → 휙 올라가며 포스터 ---- */
