@@ -168,7 +168,7 @@ def build():
     css.append(D + '.p-intro{right:543px;top:104px;width:250px;}')
     css.append(D + '.p-map{left:86px;top:268px;width:571px;height:507px;}')
     css.append(D + '.p-date{left:762px;top:104px;}')
-    css.append(D + '.p-hall{left:1004px;top:129px;}')
+    css.append(D + '.p-hall{left:1004px;top:127px;}')   # GALLERY MPH 줄과 같은 높이 (줄 간격 25→23)
     css.append(D + '.p-l1{left:765px;top:200px;}')
     css.append(D + '.p-l2{left:765px;top:318px;}')
     css.append(D + '.p-tab{left:1182px;top:36px;}')
@@ -185,7 +185,7 @@ def build():
     css.append(M + '.p-l1{left:45px;top:652px;}')
     css.append(M + '.p-l2{left:45px;top:753px;}')
     css.append(M + '.p-date{left:44px;top:826px;}')
-    css.append(M + '.p-hall{left:44px;top:876px;}')
+    css.append(M + '.p-hall{left:44px;top:872px;}')   # 날짜 두 줄 바로 아래 셋째 줄 (줄 간격 23)
     for i, (svg, w, L) in enumerate(signs):
         css.append(M + '.p-s%d{left:%dpx;top:%dpx;}' % (i + 1, SIGN_X_M[i], SIGN_BOTTOM_M - L))
     top4m = SIGN_BOTTOM_M - signs[3][2]
@@ -227,7 +227,7 @@ def build():
 .p-bgm-hit{cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .p-star{transition:fill .45s cubic-bezier(.45,0,.55,1);}   /* 하양↔검정 천천히 부드럽게 */
 .p-bgm-on .p-star{fill:#fff;}
-.p-date,.p-hall{font-size:21.5px;line-height:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;}
+.p-date,.p-hall{font-size:21.5px;line-height:23px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;}
 .p-list{list-style:none;font-size:9.4px;line-height:10.6px;font-weight:300;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
 .p-list b{font-weight:400;color:#A8A8A8;}
 .p-tab{width:17px;height:70px;background:__BLUE__;display:flex;align-items:center;justify-content:center;}
