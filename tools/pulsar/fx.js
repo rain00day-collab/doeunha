@@ -125,7 +125,9 @@
   var SPL_MS   = 300;    // 바닥에 닿아 퍼지는 시간
   var HOLD_MS  = 650;    // 바닥에 선으로 머무는 시간
   var RISE_MS  = 1200;   // 선이 위로 올라가는 시간
-  var LINE_W   = 1.4;    // 선 굵기(px)
+  var LINE_W   = 1.4;    // 떨어지는 선 굵기(px)
+  var FLOOR_W  = 3.2;    // 바닥 선 원래 굵기(px)
+  var THIN_W   = 1;      // 바닥에 머무는 동안 아래로 얇아져서 남는 굵기(px)
   var drip, pool, floor, pst, dropC;
   function teardrop(x, yTop, yBot, r){   // 위는 둥글고 아래로 가늘어지는 물감 줄기
     var yc = yTop + r, L = Math.max(0, yBot - yc);
@@ -169,15 +171,20 @@
       drip.setAttribute('d', 'M' + f(x - LINE_W / 2) + ' ' + f(lt) + 'H' + f(x + LINE_W / 2) + 'V' + f(H) + 'H' + f(x - LINE_W / 2) + 'Z');
       pool.setAttribute('d', bell(x, H, 10 + 16 * q3, H * .075 * Math.sin(Math.PI * Math.min(1, q3 * 1.1))));
       var sq = Math.max(0, Math.min(1, (q3 - .12) / .7)), hl = Math.max(Wd, 10) * (1 - Math.pow(1 - sq, 3));
-      floor.setAttribute('x', f(x - hl)); floor.setAttribute('width', f(hl * 2)); floor.setAttribute('y', f(H - LINE_W));
+      var w3 = LINE_W + (FLOOR_W - LINE_W) * sq;
+      floor.setAttribute('x', f(x - hl)); floor.setAttribute('width', f(hl * 2)); floor.setAttribute('y', f(H - w3)); floor.setAttribute('height', f(w3));
     } else if (t < T4) {                               // 바닥에 잠깐 머묾
       drip.setAttribute('d', ''); pool.setAttribute('d', '');
-      floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(H - LINE_W));
+      var q4 = (t - T3) / HOLD_MS, e4 = q4 * q4 * (3 - 2 * q4);      // 위에서부터 아래로 얇아짐(바닥은 그대로)
+      var w4 = FLOOR_W + (THIN_W - FLOOR_W) * e4;
+      floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(H - w4)); floor.setAttribute('height', f(w4));
     } else if (t < T5) {                               // 관성처럼 천천히 출발 → 휙 → 위에서 살짝 늦춤
       var q5 = (t - T4) / RISE_MS, e5 = q5 < .5 ? 4 * q5 * q5 * q5 : 1 - Math.pow(-2 * q5 + 2, 3) / 2;
-      var y = (H - LINE_W) - (H + 2) * e5;
-      floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(y));
-      setClip(y + LINE_W);
+      var g5 = Math.min(1, q5 / .3); g5 = g5 * g5 * (3 - 2 * g5);      // 올라가기 시작하며 원래 굵기로 돌아옴
+      var w5 = THIN_W + (FLOOR_W - THIN_W) * g5;
+      var y = (H - w5) - (H + 2) * e5;
+      floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(y)); floor.setAttribute('height', f(w5));
+      setClip(y + w5);
     } else {
       setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = '';
       while (gDot.firstChild) gDot.removeChild(gDot.firstChild);
