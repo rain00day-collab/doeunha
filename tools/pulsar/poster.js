@@ -56,21 +56,20 @@
     pst.classList.toggle('is-scroll', false);
   }
   /* 지도 원: 큰 별 가운데서 세 줄이 살짝씩 차례로 나타나 거의 붙어서 퍼지다가, 시간이 갈수록 줄 사이 간격이 벌어지며 사라짐 → 잠깐 쉬고 다시 (JS로만)
-     RING_GAP: 줄마다 나타나는 늦음(전체 시간 비율), RING_SPREAD: 끝에서 줄 사이 간격 */
-  var RING_MS = 2600, RING_GAP = .07, RING_REST = 500, RING_MAX = 210, RING_MIN = 8, RING_SPREAD = 46;
+     RING_DELAY: 줄마다 늦게 출발하는 시간(ms), RING_SPREAD: 끝에서 줄 사이 간격 */
+  var RING_MS = 2600, RING_DELAY = 170, RING_REST = 500, RING_MAX = 210, RING_MIN = 8, RING_SPREAD = 46;
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
-    var cyc = RING_MS + RING_REST, t = (now - ringT0) % cyc, q = t / RING_MS;
+    var cyc = RING_MS + RING_DELAY * (rings.length - 1) + RING_REST, t = (now - ringT0) % cyc;
     for (var i = 0; i < rings.length; i++) {
-      var el = rings[i];
-      if (q >= 1) { el.setAttribute('opacity', '0'); continue; }
+      var el = rings[i], q = (t - i * RING_DELAY) / RING_MS;             // 줄마다 조금씩 늦게 출발
+      if (q <= 0 || q >= 1) { el.setAttribute('opacity', '0'); continue; }
       // 세 줄이 처음엔 거의 붙어 있다가 시간이 갈수록 간격이 벌어짐 (i=0이 바깥 줄, 안쪽 줄은 덜 멀리 가고 더 일찍 느려짐)
       var to = RING_MAX - i * RING_SPREAD, pw = 2.2 * Math.pow((RING_MAX - RING_MIN) / (to - RING_MIN), .55);   // 안쪽 줄도 너무 일찍 멈추지 않게
       var r = RING_MIN + (to - RING_MIN) * (1 - Math.pow(1 - q, pw));
       el.setAttribute('r', Math.max(1, r).toFixed(1));
-      var qi = (q - i * RING_GAP) / .1;                                  // 줄마다 살짝 늦게 나타남
-      var a = Math.max(0, Math.min(1, qi)) * (q > .55 ? 1 - (q - .55) / .45 : 1);
+      var a = Math.min(1, q / .08) * (q > .55 ? 1 - (q - .55) / .45 : 1);
       el.setAttribute('opacity', a.toFixed(3));
     }
     requestAnimationFrame(ringStep);
