@@ -122,8 +122,8 @@
      ① 포스터가 화면 위로 완전히 올라가 흰 바탕만 남음 → 잠깐 쉼 → ② 파란 종이가 한 장 팔랑… 또 한 장 팔랑… 팔랑팔랑 우르르 쌓여 화면을 다 덮음
      → 잠깐 쉼 → ③ 쿠당탕 흔들림(가장자리로 흰색이 비침) → ④ 옆에서 흰 말풍선 → ⑤ 파란 바탕이 말풍선째 위로 걷히며 포스터로 돌아옴
      종이 모양·자리는 매번 같음(SEED). 크기·위치는 화면 짧은 변 기준 비율 */
-  var OOPS = { UP_MS0: 1100, WAIT1: 450, GAPS: [1700, 900, 560, 400], GAP_K: .8, GAP_MIN: 24, N: 52, FALL0: 2300, FALL1: 750, FIRST_K: 1.8, SECOND_K: 1.3,
-               WAIT2: 1100, SHAKE_MS: 1100, WAIT3: 1000, BUB_MS: 800, HOLD_MS: 1600, IN_MS: 380, UP_MS: 1200, SEED: 7,
+  var OOPS = { UP_MS0: 1100, WAIT1: 450, GAPS: [2700, 1100, 600, 420], GAP_K: .88, GAP_MIN: 70, N: 42, FALL0: 2300, FALL1: 750, FIRST_K: 1.8, SECOND_K: 1.3,
+               WAIT2: 2000, SHAKE_MS: 650, WAIT3: 1900, BUB_MS: 650, HOLD_MS: 1600, IN_MS: 420, UP_MS: 1200, SEED: 7,
                TEXT: ['Sorry,', 'not open yet!'] };
   var SVGNS = 'http://www.w3.org/2000/svg', BLUE_P = '#4790DD';
   var oops = document.createElement('div');
@@ -132,6 +132,7 @@
   pst.appendChild(oops);
   var oopsOn = false;
   function ease(p){ return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }   // 천천히 출발, 천천히 멈춤
+  function easeUp(p){ return 1 - Math.pow(1 - p, 2.6); }   // 걷힐 때: 멈칫 없이 바로 출발해서 부드럽게 멈춤
   function el(tag, at){ var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
   function rng(seed){ var s = seed >>> 0; return function(){ s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   // 종이 떨어지는 움직임: 왼쪽 찍고 오른쪽 찍고 크게 지그재그(진자). 가운데를 지날 때 빨리 내려가고, 양끝에서 멈칫하며 그쪽으로 기움.
@@ -141,14 +142,22 @@
     // 내려가는 속도 ∝ (a + cos²): 거의 고르게 내려가고 양끝에서만 살짝 느려짐 (훅 내려가는 건 필요 없다고 함. 좌우 위치는 사용자 영상 속 종이처럼)
     var F = (a + .5) * q * Phi + (Math.sin(2 * ph) - Math.sin(2 * ph0)) / 4, Fn = (a + .5) * Phi - Math.sin(2 * ph0) / 4;
     var A = p.__amp * Math.min(1, .6 + q * 1.2);
-    return { x: p.__dir * (A * s - p.__amp), y: -p.__fall * (1 - F / Fn), r: p.__dir * 26 * c * Math.min(1, (1 - q) * 6) };
+    return { x: p.__dir * (A * s - p.__amp), y: -p.__fall * (1 - F / Fn), r: -p.__dir * 22 * s * Math.pow(Math.min(1, (1 - q) / .3), 1.5) };   // 그네처럼: 끝에 갈수록 그쪽이 들려 기울고 가운데선 평평 (움직이는 방향으로 기울면 까딱까딱 탱글해 보임). 마지막엔 평평하게 내려앉음
   }
-  var COVER = [[.15, .2, .62, .3], [.85, .25, .6, 1.2], [.5, .5, .62, .7], [.15, .82, .6, 1.0], [.85, .8, .62, .2], [.5, .1, .55, .9], [.5, .9, .55, .5]];
+  var COVER = [[.5, .88, .55, .5], [.15, .2, .62, .3], [.85, .8, .62, .2], [.5, .1, .55, .9], [.15, .82, .6, 1.0], [.85, .25, .6, 1.2], [.5, .5, .62, .7]];   // 마지막 큰 종이: 위아래 번갈아
+  var CELLS = [], GRID = [1, 1];
+  function makeCells(W, H, R){                                           // 화면을 N칸 정도로 고르게 나누고 순서를 섞음
+    var n = OOPS.N - 2, cols = Math.max(3, Math.round(Math.sqrt(n * W / H))), rows = Math.max(3, Math.ceil(n / cols));
+    GRID = [cols, rows]; CELLS = [];
+    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) CELLS.push([x, y]);
+    for (var k = CELLS.length - 1; k > 0; k--) { var m = Math.floor(R() * (k + 1)), t = CELLS[k]; CELLS[k] = CELLS[m]; CELLS[m] = t; }
+  }
   function paper(W, H, S, i, R){
     var g = i / OOPS.N;
     var sz = S * (i < 2 ? .34 : .16 + .5 * g) * (.8 + R() * .5), asp = .72 + R() * .7;
     var w = sz * Math.sqrt(asp), h = sz / Math.sqrt(asp);
-    var cx = -W * .05 + R() * W * 1.1, cy = -H * .05 + R() * H * 1.1, rot = R() * Math.PI;
+    var cl = CELLS[(i - 2) % CELLS.length] || [R(), R()];                // 자리는 화면을 고르게 나눈 칸을 섞은 순서로 (아래쪽만 비어 남지 않게)
+    var cx = -W * .04 + (cl[0] + .15 + R() * .7) / GRID[0] * W * 1.08, cy = -H * .04 + (cl[1] + .15 + R() * .7) / GRID[1] * H * 1.08, rot = R() * Math.PI;
     if (i >= OOPS.N) { var cv2 = COVER[i - OOPS.N]; cx = W * cv2[0]; cy = H * cv2[1]; w = h = Math.max(W, H) * cv2[2]; rot = cv2[3]; }   // 마지막 몇 장은 큰 종이로 남은 흰 틈을 덮음
     if (i === 0) { cx = W * .34; cy = H * .8; }          // 처음 두 장은 화면 아래쪽까지 떨어짐
     if (i === 1) { cx = W * .7; cy = H * .72; }
@@ -164,6 +173,7 @@
     if (oopsOn) return;
     oopsOn = true;
     var W = pst.clientWidth, H = pst.clientHeight, S = Math.min(W, H), R = rng(OOPS.SEED);
+    makeCells(W, H, R);
     oops.innerHTML = ''; oops.style.display = 'block'; oops.style.clipPath = oops.style.webkitClipPath = '';
     var svg = el('svg', { width: '100%', height: '100%', viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid slice' });   // 도중에 화면 크기가 바뀌어도 꽉 채움
     svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:hidden;';
@@ -174,11 +184,11 @@
     var papers = [], t = OOPS.UP_MS0 + OOPS.WAIT1, tLand = 0;
     for (var i = 0; i < OOPS.N + COVER.length; i++) {
       var p = paper(W, H, S, i, R); p.__t = t; layer.appendChild(p); papers.push(p);
-      var g = Math.min(1, i / 14), top = p.__c[1] + p.__h * .9 + S * .06;
+      var g = Math.min(1, i / 24), top = p.__c[1] + p.__h * .9 + S * .06;
       p.__fall = top;
       p.__dur = (OOPS.FALL0 + (OOPS.FALL1 - OOPS.FALL0) * Math.pow(g, .7)) * (.75 + .25 * Math.min(1.4, top / H)) * (i === 0 ? OOPS.FIRST_K : i === 1 ? OOPS.SECOND_K : 1);
-      p.__sw = i < 2 ? 1.75 : (1.4 - .6 * g) * (.85 + R() * .3);        // 지그재그 횟수(왕복)
-      p.__amp = S * (i < 2 ? .2 : .14 - .07 * g) * (.8 + R() * .4);      // 좌우로 크게
+      p.__sw = p.__dur / 1600 * (.9 + R() * .2);                          // 지그재그 왕복 횟수: 모든 종이 같은 느린 박자(왕복 약 1.6초). 빠르면 탱글탱글해 보임
+      p.__amp = S * .13 * (.85 + R() * .3);                                // 좌우로 크게 (처음 종이도 다른 종이와 똑같이)
       p.__ph = R(); p.__dir = R() < .5 ? -1 : 1;
       tLand = Math.max(tLand, t + p.__dur);
       var gp = i < OOPS.GAPS.length ? OOPS.GAPS[i] : Math.max(OOPS.GAP_MIN, OOPS.GAPS[OOPS.GAPS.length - 1] * Math.pow(OOPS.GAP_K, i - OOPS.GAPS.length + 1));
@@ -186,7 +196,7 @@
     }
     var fill = el('rect', { x: 0, y: 0, width: W, height: H, fill: BLUE_P, opacity: 0 });
     layer.appendChild(fill);
-    var T_FILL = tLand + 60, T_SHAKE = tLand + OOPS.WAIT2, T_BUB = T_SHAKE + OOPS.SHAKE_MS + OOPS.WAIT3, T_IN = T_BUB + OOPS.BUB_MS + OOPS.HOLD_MS, T_UP = T_IN + OOPS.IN_MS + 120, T_END = T_UP + OOPS.UP_MS;
+    var T_FILL = tLand + 60, T_SHAKE = tLand + OOPS.WAIT2, T_BUB = T_SHAKE + OOPS.SHAKE_MS + OOPS.WAIT3, T_IN = T_BUB + OOPS.BUB_MS + OOPS.HOLD_MS, T_UP = T_IN + OOPS.IN_MS * .75, T_END = T_UP + OOPS.UP_MS;
     // 말풍선: 사용자가 준 그림 모양 그대로(그림 좌표 1400×990 기준, 그림에서 글자 폭 505). 글자 폭을 재서 그 비율로 크기 정함
     var fs = Math.max(11, Math.min(S * .034, 16));
     var bub = el('g', { opacity: 0 }); svg.appendChild(bub);
@@ -213,7 +223,7 @@
       // 포스터가 화면 위로 완전히 올라갔다가(흰 바탕), 끝에 다시 내려와 제자리로
       Y = pst.clientHeight + 4;
       var y = tt < OOPS.UP_MS0 ? Y * ease(tt / OOPS.UP_MS0) : Y;
-      if (tt >= T_UP) y = Y * (1 - ease(Math.min(1, (tt - T_UP) / OOPS.UP_MS)));
+      if (tt >= T_UP) y = Y * (1 - easeUp(Math.min(1, (tt - T_UP) / OOPS.UP_MS)));
       sp.style.transform = y ? 'translateY(' + (-y).toFixed(1) + 'px)' : '';
       for (var i = 0; i < papers.length; i++) {
         var p = papers[i], q = (tt - p.__t) / p.__dur;
@@ -226,21 +236,25 @@
       if (tt >= T_FILL && !window.__oopsNoFill) fill.setAttribute('opacity', 1);   // 다 덮인 뒤라 바뀌는 게 안 보임(틈새 혹시 남을까 봐)
       // 쿠당탕: 파란 층이 상하좌우로 툭툭 흔들리다 잦아듦 (가장자리로 흰 바탕이 비침)
       if (tt >= T_SHAKE && tt < T_SHAKE + OOPS.SHAKE_MS) {
-        var u = (tt - T_SHAKE) / OOPS.SHAKE_MS, A = S * .04 * Math.pow(1 - u, 1.4);   // 좌우는 크게 왔다갔다, 상하는 작게 (우당탕)
-        var sx = Math.sin(u * 2 * Math.PI * 5) * .82 + Math.sin(u * 2 * Math.PI * 8 + .7) * .18, sy = Math.sin(u * 2 * Math.PI * 6.5 + 1.9);
+        // 우당탕: 탁탁 끊기는 흔들림(정해진 순서의 툭툭 위치 사이를 빠르게 오감). 출렁이는 관성(젤리 느낌) 없음
+        var u = (tt - T_SHAKE) / OOPS.SHAKE_MS, A = S * .02 * (u < .75 ? 1 : (1 - u) / .25);
+        var JX = [0, .9, -.7, .5, -1, .8, -.4, .7, -.6, .3, 0], JY = [0, -.4, .6, -.8, .3, -.5, .9, -.2, .4, -.6, 0];
+        var fk = u * (JX.length - 1), k0 = Math.floor(fk), fr = fk - k0, sm = fr * fr * (3 - 2 * fr), k1 = Math.min(JX.length - 1, k0 + 1);
+        var sx = JX[k0] + (JX[k1] - JX[k0]) * sm, sy = JY[k0] + (JY[k1] - JY[k0]) * sm;
         shake.setAttribute('transform', 'translate(' + (A * sx).toFixed(1) + ' ' + (A * .35 * sy).toFixed(1) + ')');
       } else shake.removeAttribute('transform');
       // 말풍선: 꼬리 쪽에서 쑥 부풀어 나와 살짝 넘쳤다가 말랑하게 자리 잡음
       if (tt >= T_BUB) {
-        var b = Math.min(1, (tt - T_BUB) / OOPS.BUB_MS), bs = b < 1 ? 1 - Math.exp(-5.5 * b) * Math.cos(b * 9.5) * .72 : 1;
-        var bo = Math.min(1, b * 4);
-        if (tt >= T_IN) { var v = Math.min(1, (tt - T_IN) / OOPS.IN_MS); bs = 1 + .06 * Math.sin(Math.min(1, v * 2.5) * Math.PI) - Math.pow(Math.max(0, (v - .2) / .8), 2.2); bs = Math.max(0, bs); bo = v < .85 ? 1 : (1 - v) / .15; }   // 살짝 부풀었다가 꼬리 쪽으로 쏙 들어감
-        bub.setAttribute('opacity', bo.toFixed(3));
-        bub.setAttribute('transform', 'translate(' + ox + ' ' + oy + ') scale(' + bs.toFixed(4) + ') translate(' + (-ox) + ' ' + (-oy) + ')');
+        // 화면 왼쪽 밖에서 옆으로 스르륵 들어와 멈춤 → 끝날 땐 다시 왼쪽 밖으로 쏙 들어감
+        var b = Math.min(1, (tt - T_BUB) / OOPS.BUB_MS), D = gx + 1215 * k + 24;
+        var dx = -D * Math.pow(1 - b, 3), bs = 1;                                   // 부드럽게 들어와서 멈춤 (튕기는 관성 없이)
+        if (tt >= T_IN) { var v = Math.min(1, (tt - T_IN) / OOPS.IN_MS); dx = -D * v * v * v; }
+        bub.setAttribute('opacity', 1);
+        bub.setAttribute('transform', 'translate(' + dx.toFixed(1) + ' 0) translate(' + ox + ' ' + oy + ') scale(' + bs.toFixed(4) + ') translate(' + (-ox) + ' ' + (-oy) + ')');
       }
       // 걷히기: 파란 바탕 아래쪽 끝이 위로 올라가며 포스터가 드러남(말풍선도 같이)
       if (tt >= T_UP) {
-        var cut = (pst.clientHeight * ease(Math.min(1, (tt - T_UP) / OOPS.UP_MS))).toFixed(1);
+        var cut = (pst.clientHeight * easeUp(Math.min(1, (tt - T_UP) / OOPS.UP_MS))).toFixed(1);
         oops.style.clipPath = oops.style.webkitClipPath = 'inset(0 0 ' + cut + 'px 0)';
       }
       if (tt < T_END) requestAnimationFrame(step);
