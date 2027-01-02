@@ -71,9 +71,14 @@
     if (!m) {   // 위아래도 덩어리 묶음 전체가 가운데 (눈으로 보기에)
       var Tt = 1e9, Bb = -1e9;
       ['.p-logo', '.p-map', '.p-intro', '.p-date', '.p-hall', '.p-l1', '.p-l2', '.p-s1', '.p-s2', '.p-s3', '.p-s4', '.p-t1'].forEach(function(sl){ var e6 = q(sl); if (!e6 || !e6.offsetHeight) return; Tt = Math.min(Tt, e6.offsetTop); Bb = Math.max(Bb, e6.offsetTop + e6.offsetHeight); });
-      if (Tt < Bb) vsh = ((ch - Bb) + Tt) * .42 - Tt;   // 위쪽은 글 위주라 더 비어 보여서, 눈으로 가운데로 보이게 살짝 위로 (위 여백 : 아래 여백 = 42 : 58)
+      if (Tt < Bb) vsh = ((ch - Bb) + Tt) * .39 - Tt;   // 위쪽은 글 위주라 더 비어 보여서, 눈으로 가운데로 보이게 살짝 위로 (위 여백 : 아래 여백 = 39 : 61)
     }
     cv.style.top = (m ? 0 : (H - ch * s) / 2 + vsh * s) + 'px';
+    if (m) {   // 폰: 덩어리 전체가 살짝 위에 붙어 보여서 아주 조금 내림 (위 여백 : 아래 여백 = 56 : 44, 화면 밖으로는 안 나감)
+      var wr = wrap.getBoundingClientRect(), T2 = 1e9, B2 = -1e9;
+      ['.p-map', '.p-logo', '.p-intro', '.p-tab', '.p-l1', '.p-l2', '.p-date', '.p-hall', '.p-s1', '.p-s2', '.p-s3', '.p-s4', '.p-t1'].forEach(function(sl){ var e7 = q(sl); if (!e7) return; var r7 = e7.getBoundingClientRect(); if (!r7.height) return; T2 = Math.min(T2, r7.top - wr.top); B2 = Math.max(B2, r7.bottom - wr.top); });
+      if (T2 < B2) cv.style.top = Math.max(0, (T2 + (H - B2)) * .56 - T2) + 'px';
+    }
     sp.style.height = H + 'px';
     pst.classList.toggle('is-scroll', false);
   }
@@ -252,7 +257,7 @@
       ['C', 192, 737, 225, 700, 236, 680], ['C', 242, 668, 245, 660, 243, 657]];
     var k, gx, gy, tipx, tipy, curW = W, curH = H;
     function layoutBub(Wc, Hc){
-      var Sc = Math.min(Wc, Hc), fs = Math.max(11, Math.min(Sc * .034 * (Hc > Wc ? 1.12 : 1), 16));   // 폰(세로 화면)은 말풍선 살짝 크게
+      var Sc = Math.min(Wc, Hc), fs = Hc > Wc ? Math.max(12, Math.min(Sc * .034 * 1.3, 18)) : Math.max(11, Math.min(Sc * .034, 14.5));   // 폰(세로 화면)은 말풍선 살짝 크게
       texts.forEach(function(tx){ tx.setAttribute('font-size', fs.toFixed(1)); });
       var tw = 0; texts.forEach(function(tx){ try { tw = Math.max(tw, tx.getComputedTextLength()); } catch (er) {} });
       if (!tw) tw = fs * 6.4;

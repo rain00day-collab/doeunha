@@ -128,11 +128,11 @@ def strip(cells):
 
 
 WORKS_TXT = 'Preview'   # 첫째 줄 표지판 글자 (예전 All works)
-# 셋째 줄: Downtown 옆 빈 칸은 정사각 두 개 길이, 가운데 선 없이 한 칸
+# 셋째 줄: Downtown 칸을 정사각 두 개만큼 길게 (위쪽 빈 곳과 Downtown 사이 선도 없이 한 칸)
 SIGNS = [
     [('arrow', 'l', T), ('text', WORKS_TXT, 94)],   # 칸 길이는 글자에 맞춤 (둘째 줄보다는 짧게)
     [('arrow', 'l', T), ('arrow', 'r', T), ('exit', 'View', 90)],
-    [('arrow', 'ul', T), ('text2', ('Downtown', '& Kyrksjön'), 112), ('blank', '', 2 * T), ('circle', '1', T), ('circle', '1', T), ('circle', '3', T)],
+    [('arrow', 'ul', T), ('text2', ('Downtown', '& Kyrksjön'), 112 + 2 * T), ('circle', '1', T), ('circle', '1', T), ('circle', '3', T)],
     [('arrow', 'u', T), ('circle', 'OR', T), ('circle', 'B', T), ('circle', 'PA', T), ('circle', 'VN', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '2', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '6', T)],
 ]
 
@@ -256,7 +256,7 @@ def build():
 .p-list{list-style:none;font-size:9.4px;line-height:10.6px;font-weight:300;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
 .p-list b{font-weight:400;color:#A8A8A8;}
 .p-tab{width:17px;height:70px;background:__BLUE__;display:flex;align-items:center;justify-content:center;}
-.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.9em;padding-left:.9em;}
+.p-tab span{display:block;transform:rotate(-90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.9em;padding-left:.9em;}
 .pst[data-l=m] .p-tab{width:14px;height:68px;}
 .p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
 '''.replace('__FONT__', FONT).replace('__BLUE__', BLUE)
