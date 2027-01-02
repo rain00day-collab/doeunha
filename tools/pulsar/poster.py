@@ -256,7 +256,7 @@ def build():
 .p-list{list-style:none;font-size:9.4px;line-height:10.6px;font-weight:300;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
 .p-list b{font-weight:400;color:#A8A8A8;}
 .p-tab{width:17px;height:70px;background:__BLUE__;display:flex;align-items:center;justify-content:center;}
-.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:1.3em;padding-left:1.3em;}
+.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:1.05em;padding-left:1.05em;}
 .pst[data-l=m] .p-tab span{transform:rotate(-90deg);}   /* 폰만 반대로 (아래에서 위로 읽힘) */
 .pst[data-l=m] .p-tab{width:14px;height:68px;}
 .p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
