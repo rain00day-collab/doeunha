@@ -61,9 +61,9 @@
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
-    var cyc = RING_MS + RING_DELAY * (rings.length - 1) + RING_REST, t = (now - ringT0) % cyc;
+    var cyc = RING_MS + RING_REST, t = (now - ringT0) % cyc;
     for (var i = 0; i < rings.length; i++) {
-      var el = rings[i], q = (t - i * RING_DELAY) / RING_MS;             // 줄마다 조금씩 늦게 출발
+      var el = rings[i], q = (t - i * RING_DELAY) / (RING_MS - i * RING_DELAY);   // 줄마다 조금씩 늦게 출발, 끝은 다 같이(간격 비슷해진 채로 사라짐)
       if (q <= 0 || q >= 1) { el.setAttribute('opacity', '0'); continue; }
       // 세 줄이 처음엔 거의 붙어 있다가 시간이 갈수록 간격이 벌어짐 (i=0이 바깥 줄, 안쪽 줄은 덜 멀리 가고 더 일찍 느려짐)
       var to = RING_MAX - i * RING_SPREAD, pw = 2.2 * Math.pow((RING_MAX - RING_MIN) / (to - RING_MIN), .55);   // 안쪽 줄도 너무 일찍 멈추지 않게
