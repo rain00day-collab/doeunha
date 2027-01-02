@@ -220,11 +220,7 @@ def build():
 .p-map{overflow:hidden;background:#D3D3D3;}
 .p-map svg{display:block;width:100%;height:100%;}
 .p-ring,.p-star{pointer-events:none;}
-.p-press{transition:transform .3s cubic-bezier(.3,.7,.4,1);transform-origin:center;transform-box:fill-box;}
-.p-press.is-hov{transform:scale(.93);}
-.p-press,.p-press text{text-rendering:geometricPrecision;}   /* 글자가 작아지는 동안 떨지 않게 (will-change는 글자가 흐려져서 뺌) */
-.p-star.p-press{transition:fill .45s cubic-bezier(.45,0,.55,1),transform .45s cubic-bezier(.35,0,.25,1);}
-.p-star.p-press.is-hov{transform:scale(.8);}   /* 별: .93은 티 안 나고 .72는 확 작아진다고 함 */
+/* 누를 수 있는 곳(.p-press)의 작아지는 움직임은 poster.js pressable이 직접 그림 (CSS 움직임은 옆 선까지 미세하게 움찔하고 글자가 흐려져서) */
 .p-sel.p-press{display:inline-block;line-height:1.19;padding:0;vertical-align:baseline;box-shadow:0 .08em 0 0 rgba(71,144,221,.26),0 -.08em 0 0 rgba(71,144,221,.26);}   /* 작아질 수 있게 inline-block, 줄 간격은 그대로 */
 .p-s1{cursor:pointer;}
 .p-view{cursor:pointer;-webkit-tap-highlight-color:transparent;}

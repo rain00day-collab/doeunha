@@ -73,11 +73,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 .p-map{overflow:hidden;background:#D3D3D3;}
 .p-map svg{display:block;width:100%;height:100%;}
 .p-ring,.p-star{pointer-events:none;}
-.p-press{transition:transform .3s cubic-bezier(.3,.7,.4,1);transform-origin:center;transform-box:fill-box;}
-.p-press.is-hov{transform:scale(.93);}
-.p-press,.p-press text{text-rendering:geometricPrecision;}   /* 글자가 작아지는 동안 떨지 않게 (will-change는 글자가 흐려져서 뺌) */
-.p-star.p-press{transition:fill .45s cubic-bezier(.45,0,.55,1),transform .45s cubic-bezier(.35,0,.25,1);}
-.p-star.p-press.is-hov{transform:scale(.8);}   /* 별: .93은 티 안 나고 .72는 확 작아진다고 함 */
+/* 누를 수 있는 곳(.p-press)의 작아지는 움직임은 poster.js pressable이 직접 그림 (CSS 움직임은 옆 선까지 미세하게 움찔하고 글자가 흐려져서) */
 .p-sel.p-press{display:inline-block;line-height:1.19;padding:0;vertical-align:baseline;box-shadow:0 .08em 0 0 rgba(71,144,221,.26),0 -.08em 0 0 rgba(71,144,221,.26);}   /* 작아질 수 있게 inline-block, 줄 간격은 그대로 */
 .p-s1{cursor:pointer;}
 .p-view{cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -588,7 +584,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
      → 잠깐 쉼 → ③ 쿠당탕 흔들림(가장자리로 흰색이 비침) → ④ 옆에서 흰 말풍선 → ⑤ 파란 바탕이 말풍선째 위로 걷히며 포스터로 돌아옴
      종이 모양·자리는 매번 같음(SEED). 크기·위치는 화면 짧은 변 기준 비율 */
   var OOPS = { UP_MS0: 1100, WAIT1: 900, GAPS: [2100, 700, 460, 340], GAP_K: .86, GAP_MIN: 48, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 2.3, SECOND_K: 1.5,
-               WAIT2: 700, SHAKE_MS: 650, WAIT3: 1000, BUB_MS: 270, HOLD_MS: 1400, IN_MS: 220, UP_MS: 1200, SEED: 7,
+               WAIT2: 700, SHAKE_MS: 650, WAIT3: 1300, BUB_MS: 270, HOLD_MS: 1400, IN_MS: 220, UP_MS: 1200, SEED: 7,
                TEXT: ['Sorry,', 'not open yet!'] };
   var SVGNS = 'http://www.w3.org/2000/svg', BLUE_P = '#4790DD';
   var oops = document.createElement('div');
@@ -717,7 +713,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
         // 나갈 땐 같은 길 거꾸로: 먼저 아래로 떨어지듯 휘었다가 왼쪽 밖으로
         var u = b < 1 ? 1 + 1.7 * Math.pow(b - 1, 3) + .7 * Math.pow(b - 1, 2) : 1;  // 살짝만 넘치는 감속
         if (tt >= T_IN) { var v = Math.min(1, (tt - T_IN) / OOPS.IN_MS); u = 1 - Math.pow(v, 2.4); }
-        var P0x = -D, P0y = (H - (gy + 472 * k)) * .55 + 30, Cx = P0x * .12, Cy = P0y * 1.06, w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u);
+        var P0x = -D, P0y = (H - (gy + 472 * k)) * .55 + 30, Cx = P0x * .4, Cy = P0y * .66, w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u);
         var dx = w0 * P0x + w1 * Cx, dy = w0 * P0y + w1 * Cy, bs = 1;
         bub.setAttribute('opacity', 1);
         bub.setAttribute('transform', 'translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ') translate(' + ox + ' ' + oy + ') scale(' + bs.toFixed(4) + ') translate(' + (-ox) + ' ' + (-oy) + ')');
@@ -736,14 +732,32 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   if (works) works.addEventListener('click', function(e){ e.preventDefault(); playOops(); });
   window.__playOops = playOops;
   /* 누를 수 있는 곳 표시: 컴에서는 마우스를 올리면, 폰에서는 누르는 동안 살짝 작아짐 */
-  function pressable(trigger, targets){
+  /* 누를 수 있는 곳 표시: 컴에서는 마우스를 올리면, 폰에서는 누르는 동안 살짝 작아짐.
+     CSS 움직임 대신 직접 그림: CSS로 움직이면 브라우저가 그 부분을 따로 떼어 그려서 옆 그림까지 미세하게 흔들리고 글자가 흐려짐 */
+  function pressable(trigger, targets, opt){
     if (!trigger) return;
     targets = [].concat(targets).filter(Boolean);
     if (!targets.length) return;
+    opt = opt || {};
+    var MIN = opt.scale || .93, DUR = opt.ms || 300;
+    var s = 1, from = 1, to = 1, t0 = 0, raf = 0, box = null;
     targets.forEach(function(t){ t.classList.add('p-press'); });
-    var box = null;
-    function on(){ if (!box) box = trigger.getBoundingClientRect(); targets.forEach(function(t){ t.classList.add('is-hov'); }); }
-    function off(){ box = null; document.removeEventListener('pointermove', watch); targets.forEach(function(t){ t.classList.remove('is-hov'); }); }
+    function apply(){
+      targets.forEach(function(t){
+        if (t instanceof SVGGraphicsElement && !(t instanceof SVGSVGElement)) {
+          if (!t.__c) { var bb = t.getBBox(); t.__c = [bb.x + bb.width / 2, bb.y + bb.height / 2]; t.__t0 = t.getAttribute('transform') || ''; }
+          t.setAttribute('transform', s === 1 ? t.__t0 : (t.__t0 + ' translate(' + t.__c[0] + ' ' + t.__c[1] + ') scale(' + s.toFixed(4) + ') translate(' + (-t.__c[0]) + ' ' + (-t.__c[1]) + ')'));
+        } else t.style.transform = s === 1 ? '' : 'scale(' + s.toFixed(4) + ')';
+      });
+    }
+    function tick(now){
+      var p = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - p, 3);
+      s = from + (to - from) * e; apply();
+      raf = p < 1 ? requestAnimationFrame(tick) : 0;
+    }
+    function go(v){ if (v === to) return; from = s; to = v; t0 = performance.now(); if (!raf) raf = requestAnimationFrame(tick); }
+    function on(){ if (!box) box = trigger.getBoundingClientRect(); targets.forEach(function(t){ t.classList.add('is-hov'); }); go(MIN); }
+    function off(){ box = null; document.removeEventListener('pointermove', watch); targets.forEach(function(t){ t.classList.remove('is-hov'); }); go(1); }
     // 작아지면서 마우스가 가장자리에서 벗어났다 들어왔다 반복하면 덜덜 떨림(지진) → 처음 칸 크기 안에 마우스가 있으면 계속 작은 상태
     function watch(e){ if (!box || e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) off(); }
     trigger.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') on(); });
@@ -752,10 +766,10 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     trigger.addEventListener('pointerup', function(e){ if (e.pointerType !== 'mouse') off(); });
     trigger.addEventListener('pointercancel', off);
   }
-  pressable(cv.querySelector('.p-bgm-hit'), cv.querySelector('.p-star'));
+  pressable(cv.querySelector('.p-bgm-hit'), cv.querySelector('.p-star'), { scale: .8, ms: 450 });   // 별: .93은 티 안 나고 .72는 확 작아진다고 함
   pressable(cv.querySelector('.p-view'), cv.querySelector('.p-view .p-view-t'));   // View는 회색 칸은 그대로, 흰 글자만 작아짐
   pressable(cv.querySelector('.p-sel'), cv.querySelector('.p-sel'));
-  if (works) pressable(works, [works.querySelector('svg g > path'), works.querySelector('.p-works-t')]);   // All works: 칸·선은 그대로, 화살표와 글자만
+  if (works) pressable(works, works.querySelector('svg > g'));   // All works: 그림 칸 전체(선·칸·화살표·글자)가 작아짐, 옆 View는 안 건드림
   window.__pstLayout = function(){ lay(); ringStart(); };
   window.addEventListener('resize', lay);
   lay();
