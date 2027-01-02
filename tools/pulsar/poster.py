@@ -1,3 +1,4 @@
+import re
 """파란 점을 누르면 나오는 포스터(흰 바탕)의 HTML·CSS를 만든다.
 PC 틀 1200 x 848 (참고 사진 16), 폰 틀 506 x 1092 (참고 사진 17).
 틀 안 위치는 전부 틀 기준 숫자고, 화면 크기에 맞게 통째로 늘리고 줄여(poster.js).
@@ -45,7 +46,7 @@ def sel_svg(s, ls=.027, font='fonts/Pretendard-Regular.woff2'):
         gs[g].draw(TransformPen(pen, (1, 0, 0, -1, cx, asc)))
         cx += ft['hmtx'][g][0] + ls * U
     W, H = cx, asc + desc
-    return ('<svg class="p-sel-t" viewBox="0 0 %g %g" style="width:%.4fem;height:%.4fem;vertical-align:%.4fem" aria-hidden="true">'
+    return ('<svg class="p-sel-t" viewBox="0 0 %g %g" style="width:calc(%.4fem * var(--tz));height:calc(%.4fem * var(--tz));vertical-align:calc(%.4fem * var(--tz))" aria-hidden="true">'
             '<path fill="currentColor" d="%s"/></svg>') % (W, H, W / U, H / U, -desc / U, pen.getCommands())
 
 
@@ -167,6 +168,13 @@ SIGN_X_M = [144, 222, 300, 378]   # 폰도 줄 사이 78로 똑같이
 SIGN_BOTTOM_M = 1062
 
 
+def tz_css(s):
+    # 카톡·트위터 앱 안 브라우저 '글자 크기'(75%·125% 등)에 안 흔들리게: 글자 크기는 ÷ --tz, em 길이는 × --tz (--tz는 gen2.py CSS에서 브라우저가 키운 배율을 잼)
+    s = re.sub(r'font-size:(\d*\.?\d+)px', r'font-size:calc(\1px / var(--tz))', s)
+    s = re.sub(r'(?<![\w.#-])(-?\d*\.?\d+)em\b', r'calc(\1em * var(--tz))', s)
+    return s
+
+
 def build():
     signs = [strip(c) for c in SIGNS]
     parts = []
@@ -261,6 +269,7 @@ def build():
 .pst[data-l=m] .p-tab{width:14px;height:68px;}
 .p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
 '''.replace('__FONT__', FONT).replace('__BLUE__', BLUE)
+    base = tz_css(base)
     html = '<div class="pst" data-l="d" aria-hidden="true"><div class="pst-sp"><div class="pst-c">%s</div></div></div>' % ''.join(parts)
     return base + '\n'.join(css) + '\n', html
 

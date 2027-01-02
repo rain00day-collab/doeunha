@@ -81,6 +81,10 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
 .pm-wrap,.pm-wrap *{-webkit-tap-highlight-color:transparent;outline:none;}
 /* 글·그림 선택·끌기·복사 막기 */
 html,body,body *{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !important;}
+/* 카톡·트위터 '글자 크기' 배율 재기(사용자 다른 페이지에서 카톡으로 확인한 방법): 줄 높이 1lh ÷ 1em = 앱이 키운 배율. 포스터 글자 크기는 이걸로 나눔 */
+@property --tz{syntax:"<number>";inherits:true;initial-value:1}
+html{font-size:16px !important;line-height:1 !important;--tz:calc(1lh / 1em);}
+html body{line-height:normal !important;}
 .pm-wrap,.pm-wrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}
 .pm-d .hit-m,.pm-m .hit-d{display:none;}
 /* 하얗게 덮는 층 · 파란 점 · 맥박 원 */

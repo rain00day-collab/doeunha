@@ -5,41 +5,6 @@
 (function(){
   var wrap = document.querySelector('.pm-wrap'), pst = document.querySelector('.pst');
   if (!wrap || !pst) return;
-  /* 카톡·트위터 같은 앱 안 브라우저의 '글자 크기'(75%·100%·125% 등)를 바꿔도 늘 100%일 때 모습 그대로:
-     안드로이드 앱 안 브라우저는 글자가 든 칸만 골라 글자를 키우거나 줄여서, 글자 든 재기용 칸(폭)과 캔버스로 잰 원래 폭을 비교해 배율(TZ)을 알아냄.
-     배율이 바뀌면(보는 중에 바꿔도) 글자 크기를 직접 정한 요소마다 원래 크기 ÷ 배율로 되돌리고 다시 배치. 그림(SVG) 속 글자는 안 바뀌어서 건드리지 않음 */
-  var TZ = 1, tzEls = null, tzProbe = null, tzRef = 0;
-  function tzMeasure(){
-    if (!tzProbe) {
-      tzProbe = document.createElement('div');
-      tzProbe.style.cssText = 'position:absolute;left:0;top:0;width:3000px;visibility:hidden;pointer-events:none;font:400 100px Arial,sans-serif;letter-spacing:0;';
-      tzProbe.innerHTML = '<span>Hamburgefonstiv gallery blue</span> Hamburgefonstiv gallery blue Hamburgefonstiv gallery blue';
-      wrap.appendChild(tzProbe);
-      try { var cx = document.createElement('canvas').getContext('2d'); cx.font = '400 100px Arial,sans-serif'; tzRef = cx.measureText('Hamburgefonstiv gallery blue').width; } catch (er) { tzRef = 0; }
-    }
-    var w = tzProbe.firstChild.getBoundingClientRect().width;
-    return tzRef > 0 && w > 0 ? w / tzRef : 1;
-  }
-  function tzApply(z){
-    if (!tzEls) {                                  // 처음 한 번: 글자 크기를 직접 정한 요소와 원래 크기 기록
-      var rep = parseFloat(getComputedStyle(tzProbe.firstChild).fontSize) / 100;   // 브라우저가 잰 값에 배율이 들어가 있는지
-      tzEls = [];
-      [wrap].concat([].slice.call(wrap.querySelectorAll('*'))).forEach(function(e){
-        if (e === tzProbe || tzProbe.contains(e) || (e.closest && e.closest('svg'))) return;
-        var c = parseFloat(getComputedStyle(e).fontSize), pc = e.parentElement ? parseFloat(getComputedStyle(e.parentElement).fontSize) : 0;
-        if (c && (e === wrap || Math.abs(c - pc) > .01)) tzEls.push([e, c / (rep > 1.01 || rep < .99 ? rep : 1), e.style.fontSize]);
-      });
-    }
-    tzEls.forEach(function(t){ t[0].style.fontSize = Math.abs(z - 1) < .01 ? t[2] : (t[1] / z) + 'px'; });
-    TZ = z;
-  }
-  (function(){ var z = tzMeasure(); if (Math.abs(z - 1) >= .02) tzApply(z); })();
-  setInterval(function(){                          // 보는 중에 글자 크기를 바꿔도 바로 따라 되돌림
-    var z = tzMeasure(); if (Math.abs(z - 1) < .02) z = 1;
-    if (Math.abs(z - TZ) < .02) return;
-    tzApply(z);
-    if (window.__pstLayout && pst.classList.contains('is-open')) lay();
-  }, 400);
   var cv = pst.querySelector('.pst-c'), sp = pst.querySelector('.pst-sp');
   // [덩어리, 얼마나 따라갈지(남는 폭 비율)]
   var MOVE = [['.p-logo', .1], ['.p-map', .1], ['.p-date', .6], ['.p-hall', .68], ['.p-l1', .6], ['.p-l2', .6],
