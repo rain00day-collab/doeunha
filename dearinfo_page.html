@@ -132,7 +132,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 })();
 /* ===== 들어오자마자: 파란 바탕에서 선들이 가운데(별 중심)에서 바깥으로 죽죽 그어지는 시작 모션 =====
    모든 선이 동시에 출발하고, 끝나는 시간만 조금씩 다름. 제일 긴 오른쪽 가로선이 제일 늦게 완성됨.
-   CSS 애니메이션 없이 JS로만. 끝나면 원래 선으로 되돌려 놓음 */
+   CSS 애니메이션 없이 JS로만. 끝나도 그어진 조각을 그대로 둠(바꿔 끼우면 선이 뚝 얇아져 보임) */
 (function(){
   var DUR_MIN = 1100, DUR_MAX = 1700;   // 선마다 그어지는 시간(이 사이에서 선마다 다르게)
   var LAST_MS = 1700;                    // 제일 긴 오른쪽 가로선이 완성되는 시간(다른 선들 끝나는 때와 같이)
@@ -221,8 +221,8 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
       pc.e.setAttribute('stroke-dashoffset', (pc.len - shown).toFixed(2));
     }
     if (!done) { requestAnimationFrame(step); return; }
-    pieces.forEach(function(pc){ pc.e.parentNode.removeChild(pc.e); });
-    originals.forEach(function(p){ p.style.display = ''; });
+    // 원래 선으로 바꿔 끼우면 PC에서 선이 '뚝' 얇아져 보여서, 그어진 조각들을 그대로 둠
+    pieces.forEach(function(pc){ pc.e.setAttribute('stroke-dashoffset', '0'); });
     wrap.classList.remove('is-intro');
   }
   requestAnimationFrame(step);
@@ -356,7 +356,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   /* ---- 3. 파란 점 누르면: 물감 방울처럼 또륵 떨어져 → 바닥에 선으로 쫙 → 잠깐 머물다 → 휙 올라가며 포스터 ---- */
   var ST_MS    = 200;    // 점이 아래로 늘어나는 시간
   var FALL_MS  = 360;    // 떨어지는 시간
-  var GAP_MS   = 700;    // 점이 화면 밖으로 나간 뒤 선이 올라오기 전 흰 화면 시간
+  var GAP_MS   = 850;    // 점이 화면 밖으로 나간 뒤 선이 올라오기 전 흰 화면 시간
   var SPL_MS   = 300;    // 바닥에 닿아 퍼지는 시간
   var HOLD_MS  = 1000;   // 바닥에 선으로 머무는 시간
   var RISE_MS  = 1200;   // 선이 위로 올라가는 시간
@@ -492,8 +492,8 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     sp.style.height = H + 'px';
     pst.classList.toggle('is-scroll', false);
   }
-  /* 지도 원: 큰 별 가운데서 세 줄이 차례로 퍼져 나가 사라지고, 다 가면 다시 세 줄 (JS로만) */
-  var RING_MS = 2600, RING_GAP = 200, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
+  /* 지도 원: 큰 별 가운데서 세 줄이 동시에 나와서, 퍼지면서 줄 사이 간격이 넓어지고 사라짐 → 잠깐 쉬고 다시 (JS로만) */
+  var RING_MS = 2600, RING_GAP = 0, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
@@ -502,7 +502,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
       var q = (t - i * RING_GAP) / RING_MS, el = rings[i];
       if (q <= 0 || q >= 1) { el.setAttribute('opacity', '0'); continue; }
       var e = 1 - Math.pow(1 - q, 2.2);                                 // 빠르게 나갔다가 바깥에서 천천히
-      el.setAttribute('r', (RING_MIN + (RING_MAX - RING_MIN) * e).toFixed(1));
+      el.setAttribute('r', (RING_MIN + (RING_MAX * (i + 1) / rings.length - RING_MIN) * e).toFixed(1));   // 바깥 줄일수록 더 멀리 → 간격이 넓어짐
       var a = Math.min(1, q / .12) * (q > .55 ? 1 - (q - .55) / .45 : 1); // 살짝 나타나서 바깥에서 사라짐
       el.setAttribute('opacity', a.toFixed(3));
     }

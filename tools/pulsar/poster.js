@@ -55,8 +55,8 @@
     sp.style.height = H + 'px';
     pst.classList.toggle('is-scroll', false);
   }
-  /* 지도 원: 큰 별 가운데서 세 줄이 차례로 퍼져 나가 사라지고, 다 가면 다시 세 줄 (JS로만) */
-  var RING_MS = 2600, RING_GAP = 200, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
+  /* 지도 원: 큰 별 가운데서 세 줄이 동시에 나와서, 퍼지면서 줄 사이 간격이 넓어지고 사라짐 → 잠깐 쉬고 다시 (JS로만) */
+  var RING_MS = 2600, RING_GAP = 0, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
@@ -65,7 +65,7 @@
       var q = (t - i * RING_GAP) / RING_MS, el = rings[i];
       if (q <= 0 || q >= 1) { el.setAttribute('opacity', '0'); continue; }
       var e = 1 - Math.pow(1 - q, 2.2);                                 // 빠르게 나갔다가 바깥에서 천천히
-      el.setAttribute('r', (RING_MIN + (RING_MAX - RING_MIN) * e).toFixed(1));
+      el.setAttribute('r', (RING_MIN + (RING_MAX * (i + 1) / rings.length - RING_MIN) * e).toFixed(1));   // 바깥 줄일수록 더 멀리 → 간격이 넓어짐
       var a = Math.min(1, q / .12) * (q > .55 ? 1 - (q - .55) / .45 : 1); // 살짝 나타나서 바깥에서 사라짐
       el.setAttribute('opacity', a.toFixed(3));
     }

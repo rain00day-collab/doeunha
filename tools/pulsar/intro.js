@@ -1,6 +1,6 @@
 /* ===== 들어오자마자: 파란 바탕에서 선들이 가운데(별 중심)에서 바깥으로 죽죽 그어지는 시작 모션 =====
    모든 선이 동시에 출발하고, 끝나는 시간만 조금씩 다름. 제일 긴 오른쪽 가로선이 제일 늦게 완성됨.
-   CSS 애니메이션 없이 JS로만. 끝나면 원래 선으로 되돌려 놓음 */
+   CSS 애니메이션 없이 JS로만. 끝나도 그어진 조각을 그대로 둠(바꿔 끼우면 선이 뚝 얇아져 보임) */
 (function(){
   var DUR_MIN = 1100, DUR_MAX = 1700;   // 선마다 그어지는 시간(이 사이에서 선마다 다르게)
   var LAST_MS = 1700;                    // 제일 긴 오른쪽 가로선이 완성되는 시간(다른 선들 끝나는 때와 같이)
@@ -89,8 +89,8 @@
       pc.e.setAttribute('stroke-dashoffset', (pc.len - shown).toFixed(2));
     }
     if (!done) { requestAnimationFrame(step); return; }
-    pieces.forEach(function(pc){ pc.e.parentNode.removeChild(pc.e); });
-    originals.forEach(function(p){ p.style.display = ''; });
+    // 원래 선으로 바꿔 끼우면 PC에서 선이 '뚝' 얇아져 보여서, 그어진 조각들을 그대로 둠
+    pieces.forEach(function(pc){ pc.e.setAttribute('stroke-dashoffset', '0'); });
     wrap.classList.remove('is-intro');
   }
   requestAnimationFrame(step);
