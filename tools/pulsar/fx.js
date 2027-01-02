@@ -97,7 +97,18 @@
       if (r < minR) minR = r;
     }
     blob.setAttribute('d', smooth(pts));
+    edgeBg(pts, b);
     if (p >= 1 || minR > F * 1.03) finishCover(now);             // 화면이 빈틈없이 덮이면 바로 끝
+  }
+  /* 폰 브라우저의 위(상태바)·아래(주소창) 띠는 페이지 바탕색이 비침 → 흰 물감이 화면 위·아래 끝을 덮어가는 만큼 바탕색도 같이 하얘지게 (다 덮인 뒤 뚝 바뀌지 않게) */
+  var bgCov = 0;
+  function inPoly(x, y, P){ var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; } return c; }
+  function edgeBg(P, b){
+    var n = 0, k = 0;
+    for (var i = 0; i <= 20; i++) { var x = b.width * i / 20; n += 2; if (inPoly(x, 1, P)) k++; if (inPoly(x, b.height - 1, P)) k++; }
+    var v = k / n; if (v <= bgCov) return; bgCov = v;
+    var m = function(a, w){ return Math.round(a + (255 - a) * w); }, col = 'rgb(' + m(0x47, v) + ',' + m(0x90, v) + ',' + m(0xDD, v) + ')';
+    document.documentElement.style.background = document.body.style.background = col;
   }
   function finishCover(now){
     wrap.classList.add('is-white');
@@ -235,6 +246,7 @@
     } else if (t < T4) {                               // 잠깐 흰 화면
       drip.setAttribute('d', ''); pool.setAttribute('d', '');
       floor.setAttribute('width', 0);
+      if (!tint && t > T2 + 120) tintAt(0, -1e4, Wd, H, 0);   // 파랑 복사본을 흰 화면 동안 미리 만들어 둠 (선이 올라가기 시작할 때 버벅이지 않게). 높이 0으로 잘라서 안 보임
     } else if (t < T5) {                               // 아래 밖에서 선이 관성처럼 출발 → 휙 → 위에서 살짝 늦춤
       var y = riseY(t, T4, H);
       tintAt(y + LINE_W, edgeY(t, T4, H, Wd), Wd, H, (t - T4) / 1000);
