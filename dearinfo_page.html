@@ -493,7 +493,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     pst.classList.toggle('is-scroll', false);
   }
   /* 지도 원: 큰 별 가운데서 세 줄이 차례로 퍼져 나가 사라지고, 다 가면 다시 세 줄 (JS로만) */
-  var RING_MS = 2600, RING_GAP = 700, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
+  var RING_MS = 2600, RING_GAP = 380, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
