@@ -58,9 +58,14 @@
   /* 지도 원: 큰 별 가운데서 세 줄이 살짝씩 차례로 나타나 거의 붙어서 퍼지다가, 시간이 갈수록 줄 사이 간격이 벌어지며 사라짐 → 잠깐 쉬고 다시 (JS로만)
      RING_DELAY: 줄마다 늦게 출발하는 시간(ms), RING_SPREAD: 끝에서 줄 사이 간격 */
   var RING_MS = 2200, RING_DELAY = 170, RING_REST = 200, RING_MAX = 210, RING_MIN = 8, RING_SPREAD = 14;
-  var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
+  var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0, ringVis = 1, ringHid = false;
+  var mapEl = pst.querySelector('.p-map');
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
+    // 브금 나오는 동안엔 원을 살짝 흐리며 감추고, 끄면 처음(가운데)부터 다시
+    var bgmOn = mapEl && mapEl.classList.contains('p-bgm-on');
+    if (bgmOn) { ringVis = Math.max(0, ringVis - 1 / 18); ringHid = ringVis === 0; }
+    else if (ringHid) { ringHid = false; ringVis = 1; ringT0 = now; }
     var cyc = RING_MS + RING_DELAY * (rings.length - 1) + RING_REST, t = (now - ringT0) % cyc;
     for (var i = 0; i < rings.length; i++) {
       var el = rings[i], q = (t - i * RING_DELAY) / RING_MS;             // 줄마다 0.17초씩 늦게 출발하고, 사라지는 것도 같은 박자로 바깥부터 차례로
@@ -70,7 +75,7 @@
       var r = RING_MIN + (to - RING_MIN) * (1 - Math.pow(1 - q, pw));
       el.setAttribute('r', Math.max(1, r).toFixed(1));
       var a = Math.min(1, q / .08) * (q > .55 ? 1 - (q - .55) / .45 : 1);
-      el.setAttribute('opacity', a.toFixed(3));
+      el.setAttribute('opacity', (a * ringVis).toFixed(3));
     }
     requestAnimationFrame(ringStep);
   }
@@ -79,8 +84,8 @@
     ringOn = true; ringT0 = performance.now(); requestAnimationFrame(ringStep);
   }
   /* 브금: 지도 가운데 파란 네모를 누르면 켜지고(별 하양) 다시 누르면 꺼짐(별 검정), 켜져 있는 동안 계속 반복 */
-  var BGM_VOL = .3;   // 기본 소리 크기 (0~1)
-  var bgm = pst.querySelector('.p-bgm'), bgmHit = pst.querySelector('.p-bgm-hit'), mapEl = pst.querySelector('.p-map');
+  var BGM_VOL = .18;   // 기본 소리 크기 (0~1)
+  var bgm = pst.querySelector('.p-bgm'), bgmHit = pst.querySelector('.p-bgm-hit');
   if (bgm && bgmHit) {
     bgm.volume = BGM_VOL;
     var bgmSet = function(on){ mapEl.classList.toggle('p-bgm-on', on); };
