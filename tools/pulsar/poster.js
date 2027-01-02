@@ -60,15 +60,16 @@
   var RING_MS = 2200, RING_DELAY = 170, RING_REST = 200, RING_MAX = 210, RING_MIN = 8, RING_SPREAD = 14;
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0, ringVis = 1, ringHid = false;
   var mapEl = pst.querySelector('.p-map'), bgm = pst.querySelector('.p-bgm');
-  /* 브금 나오는 동안엔 노래 박자에 맞춰 원이 한 줄씩만 나옴: 박자마다 한 줄이 태어나서 다음 박자 전에 사라짐.
+  /* 브금 나오는 동안엔 노래 박자에 맞춰 원이 한 줄씩만 나옴: 2박자마다 한 줄이 태어나서 다음 줄 전에 사라짐.
      매번 똑같은 시간·모양으로 일정하게(변화 없이). BEATS: 노래의 박자 자리(초), beats.py로 찾음 */
-  var BEATS = __BEATS__, BEAT_LEN = .7, beatK = 0, beatVis = 0;
+  var BEATS = __BEATS__, BEAT_EVERY = 2, BEAT_OFF = 1, BEAT_LEN = 1.4, beatK = 0, beatVis = 0;   // 2박자(약 1.4초)마다 한 줄, 사용자 영상 박자
   function beatRings(){
     var t = bgm.currentTime;
     if (beatK >= BEATS.length || BEATS[beatK] > t) beatK = 0;             // 노래가 처음으로 돌아가면 다시 찾기
     while (beatK + 1 < BEATS.length && BEATS[beatK + 1] <= t) beatK++;
     for (var i = 1; i < rings.length; i++) rings[i].setAttribute('opacity', '0');
-    var el = rings[0], q = BEATS[beatK] <= t ? (t - BEATS[beatK]) / BEAT_LEN : 1;
+    var k = beatK - ((beatK - BEAT_OFF) % BEAT_EVERY + BEAT_EVERY) % BEAT_EVERY;   // 2박자마다 (센 박자 쪽에서)
+    var el = rings[0], q = k >= 0 && BEATS[k] <= t ? (t - BEATS[k]) / BEAT_LEN : 1;
     if (q >= 1) { el.setAttribute('opacity', '0'); return; }
     el.setAttribute('r', (RING_MIN + (RING_MAX - RING_MIN) * q).toFixed(1));   // 같은 속도로 일정하게 퍼짐
     var a = Math.min(1, q / .08) * (q > .4 ? 1 - (q - .4) / .6 : 1);
