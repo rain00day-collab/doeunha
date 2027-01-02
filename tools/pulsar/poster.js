@@ -122,8 +122,8 @@
      ① 포스터가 화면 위로 완전히 올라가 흰 바탕만 남음 → 잠깐 쉼 → ② 파란 종이가 한 장 팔랑… 또 한 장 팔랑… 팔랑팔랑 우르르 쌓여 화면을 다 덮음
      → 잠깐 쉼 → ③ 쿠당탕 흔들림(가장자리로 흰색이 비침) → ④ 옆에서 흰 말풍선 → ⑤ 파란 바탕이 말풍선째 위로 걷히며 포스터로 돌아옴
      종이 모양·자리는 매번 같음(SEED). 크기·위치는 화면 짧은 변 기준 비율 */
-  var OOPS = { UP_MS0: 1100, WAIT1: 450, GAPS: [2700, 1100, 600, 420], GAP_K: .88, GAP_MIN: 70, N: 42, FALL0: 2300, FALL1: 750, FIRST_K: 1.8, SECOND_K: 1.3,
-               WAIT2: 2000, SHAKE_MS: 650, WAIT3: 1900, BUB_MS: 650, HOLD_MS: 1600, IN_MS: 420, UP_MS: 1200, SEED: 7,
+  var OOPS = { UP_MS0: 1100, WAIT1: 300, GAPS: [1150, 700, 460, 340], GAP_K: .88, GAP_MIN: 70, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 1.2, SECOND_K: 1.1,
+               WAIT2: 1100, SHAKE_MS: 650, WAIT3: 1000, BUB_MS: 650, HOLD_MS: 1400, IN_MS: 420, UP_MS: 1200, SEED: 7,
                TEXT: ['Sorry,', 'not open yet!'] };
   var SVGNS = 'http://www.w3.org/2000/svg', BLUE_P = '#4790DD';
   var oops = document.createElement('div');
@@ -154,7 +154,7 @@
   }
   function paper(W, H, S, i, R){
     var g = i / OOPS.N;
-    var sz = S * (i < 2 ? .34 : .16 + .5 * g) * (.8 + R() * .5), asp = .72 + R() * .7;
+    var sz = S * (.16 + .5 * g) * (.8 + R() * .5), asp = .72 + R() * .7;
     var w = sz * Math.sqrt(asp), h = sz / Math.sqrt(asp);
     var cl = CELLS[(i - 2) % CELLS.length] || [R(), R()];                // 자리는 화면을 고르게 나눈 칸을 섞은 순서로 (아래쪽만 비어 남지 않게)
     var cx = -W * .04 + (cl[0] + .15 + R() * .7) / GRID[0] * W * 1.08, cy = -H * .04 + (cl[1] + .15 + R() * .7) / GRID[1] * H * 1.08, rot = R() * Math.PI;
@@ -187,7 +187,7 @@
       var g = Math.min(1, i / 24), top = p.__c[1] + p.__h * .9 + S * .06;
       p.__fall = top;
       p.__dur = (OOPS.FALL0 + (OOPS.FALL1 - OOPS.FALL0) * Math.pow(g, .7)) * (.75 + .25 * Math.min(1.4, top / H)) * (i === 0 ? OOPS.FIRST_K : i === 1 ? OOPS.SECOND_K : 1);
-      p.__sw = p.__dur / 1600 * (.9 + R() * .2);                          // 지그재그 왕복 횟수: 모든 종이 같은 느린 박자(왕복 약 1.6초). 빠르면 탱글탱글해 보임
+      p.__sw = p.__dur / 1400 * (.9 + R() * .2);                          // 지그재그 왕복 횟수: 모든 종이 같은 느린 박자(왕복 약 1.6초). 빠르면 탱글탱글해 보임
       p.__amp = S * .13 * (.85 + R() * .3);                                // 좌우로 크게 (처음 종이도 다른 종이와 똑같이)
       p.__ph = R(); p.__dir = R() < .5 ? -1 : 1;
       tLand = Math.max(tLand, t + p.__dur);
@@ -245,12 +245,13 @@
       } else shake.removeAttribute('transform');
       // 말풍선: 꼬리 쪽에서 쑥 부풀어 나와 살짝 넘쳤다가 말랑하게 자리 잡음
       if (tt >= T_BUB) {
-        // 화면 왼쪽 밖에서 옆으로 스르륵 들어와 멈춤 → 끝날 땐 다시 왼쪽 밖으로 쏙 들어감
+        // 화면 왼쪽 아래 밖에서 대각선으로 스르륵 들어와 멈춤 → 끝날 땐 같은 대각선으로 쏙 들어감
         var b = Math.min(1, (tt - T_BUB) / OOPS.BUB_MS), D = gx + 1215 * k + 24;
-        var dx = -D * Math.pow(1 - b, 3), bs = 1;                                   // 부드럽게 들어와서 멈춤 (튕기는 관성 없이)
-        if (tt >= T_IN) { var v = Math.min(1, (tt - T_IN) / OOPS.IN_MS); dx = -D * v * v * v; }
+        var f0 = Math.pow(1 - b, 3);                                                // 왼쪽 아래 대각선 밖에서 부드럽게 들어와 멈춤 (튕기는 관성 없이)
+        if (tt >= T_IN) { var v = Math.min(1, (tt - T_IN) / OOPS.IN_MS); f0 = v * v * v; }   // 끝날 땐 같은 대각선으로 쏙
+        var dx = -D * f0, dy = (H - (gy + 470 * k) + 24) * f0, bs = 1;
         bub.setAttribute('opacity', 1);
-        bub.setAttribute('transform', 'translate(' + dx.toFixed(1) + ' 0) translate(' + ox + ' ' + oy + ') scale(' + bs.toFixed(4) + ') translate(' + (-ox) + ' ' + (-oy) + ')');
+        bub.setAttribute('transform', 'translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ') translate(' + ox + ' ' + oy + ') scale(' + bs.toFixed(4) + ') translate(' + (-ox) + ' ' + (-oy) + ')');
       }
       // 걷히기: 파란 바탕 아래쪽 끝이 위로 올라가며 포스터가 드러남(말풍선도 같이)
       if (tt >= T_UP) {
@@ -277,7 +278,7 @@
     trigger.addEventListener('pointercancel', off);
   }
   pressable(cv.querySelector('.p-bgm-hit'), cv.querySelector('.p-star'));
-  pressable(cv.querySelector('.p-view'), cv.querySelector('.p-view text'));   // View는 회색 칸은 그대로, 흰 글자만 작아짐
+  pressable(cv.querySelector('.p-view'), cv.querySelector('.p-view .p-view-t'));   // View는 회색 칸은 그대로, 흰 글자만 작아짐
   pressable(cv.querySelector('.p-sel'), cv.querySelector('.p-sel'));
   if (works) pressable(works, works.querySelector('svg'));
   window.__pstLayout = function(){ lay(); ringStart(); };

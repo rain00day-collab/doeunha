@@ -37,6 +37,22 @@ TINY = [
 ]
 
 
+def text_path(s, size, x, y, font='fonts/Pretendard-Bold.woff2'):
+    # 글자를 선 모양(path)으로 바꿈: 작아지는 움직임 동안 글자가 부들부들 떨지 않게 (글자로 두면 크기마다 글꼴이 맞춰지며 떨려 보임)
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+    import os
+    ft = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), font))
+    gs, cmap, k = ft.getGlyphSet(), ft.getBestCmap(), size / ft['head'].unitsPerEm
+    pen, cx = SVGPathPen(gs, lambda v: '%g' % round(v, 2)), x
+    for ch in s:
+        g = cmap[ord(ch)]
+        gs[g].draw(TransformPen(pen, (k, 0, 0, -k, cx, y)))
+        cx += ft['hmtx'][g][0] * k
+    return pen.getCommands()
+
+
 def f(v):
     return ('%.2f' % v).rstrip('0').rstrip('.')
 
@@ -65,7 +81,7 @@ def strip(cells):
         if kind == 'exit':
             g.append('<a class="p-view" href="%s" target="_blank" rel="noopener">' % VIEW_LINK)   # View 칸 누르면 유튜브 새 창
             g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#A8A8A8"/>' % (x, y0, w, T))
-            g.append('<text x="%s" y="%s" font-size="33" font-weight="700" fill="#FFFFFF" font-family="%s">%s</text>' % (f(x + 5), f(y0 + 35), SFONT, val))
+            g.append('<path class="p-view-t" fill="#FFFFFF" d="%s"/>' % text_path(val, 33, x + 5, y0 + 35))   # View 글자 (선 모양)
             g.append('</a>')
         else:
             g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#FFFFFF" stroke="#B3B3B3" stroke-width=".8"/>' % (x, y0, w, T))
