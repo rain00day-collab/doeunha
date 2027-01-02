@@ -363,7 +363,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   /* ---- 3. 파란 점 누르면: 물감 방울처럼 또륵 떨어져 → 바닥에 선으로 쫙 → 잠깐 머물다 → 휙 올라가며 포스터 ---- */
   var ST_MS    = 200;    // 점이 아래로 늘어나는 시간
   var FALL_MS  = 360;    // 떨어지는 시간
-  var GAP_MS   = 560;    // 점이 화면 밖으로 나간 뒤 선이 올라오기 전 흰 화면 시간
+  var GAP_MS   = 700;    // 점이 화면 밖으로 나간 뒤 선이 올라오기 전 흰 화면 시간
   var SPL_MS   = 300;    // 바닥에 닿아 퍼지는 시간
   var HOLD_MS  = 1000;   // 바닥에 선으로 머무는 시간
   var RISE_MS  = 1200;   // 선이 위로 올라가는 시간
@@ -500,7 +500,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     pst.classList.toggle('is-scroll', false);
   }
   /* 지도 원: 큰 별 가운데서 세 줄이 차례로 퍼져 나가 사라지고, 다 가면 다시 세 줄 (JS로만) */
-  var RING_MS = 2600, RING_GAP = 380, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
+  var RING_MS = 2600, RING_GAP = 200, RING_REST = 500, RING_MAX = 210, RING_MIN = 8;
   var rings = [].slice.call(cv.querySelectorAll('.p-ring')), ringOn = false, ringT0 = 0;
   function ringStep(now){
     if (!pst.classList.contains('is-open')) { ringOn = false; return; }
