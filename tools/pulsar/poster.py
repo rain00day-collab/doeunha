@@ -14,7 +14,7 @@ SFONT = FONT.replace("'", '&quot;')   # 표지판 그림 안 글자도 프리텐
 LOGO = ('BLINDLY', 'PURENH')
 HEADING = 'A Blindly Pure Blue'
 INTRO = [
-    "This season the gallery turns almost entirely to blue: distant shores, quiet harbours and the pale hour before the sun decides to rise. Each landscape is built from delicate, patient layers of pigment, held together by an eye so pure it borders on reckless.",
+    "This season the gallery turns almost entirely to blue: distant shores, quiet harbours and the pale hour before the sun decides to rise. Each landscape is built from delicate, patient __SEL__ together by an eye so pure it borders on reckless.",
     "The rooms move from sensation to stillness and ask you to linger rather than pass. Find us in the transparent glass building in front of Void Company; follow the blue line from the gate, and the light will show you the rest.",
 ]
 DATE = ('11.30.2026 1PM', 'GALLERY MPH')
@@ -22,6 +22,11 @@ HALL = 'ART HALL'
 LIST1 = ['90482 Orcus', 'Pablo Paulus', 'Orb Space', 'Pijinweol/Soroeun', 'Heavyvi/Serenade', 'Buyer Chance', 'Strawberry weekend', 'Canvas Collection']
 LIST2 = ['Modern Design', 'Contemoporary BRB', 'Paid Off Abstract', 'Portrait Exhibition', 'Perspective Blue ist']
 TAB = '30'
+# 소개글 속 '선택된 것처럼' 보이는 글 (아이폰 글 선택 모양, 누르면 링크)
+SEL_TEXT = 'layers of pigment, held'
+SEL_LINK = 'https://x.com/orcuspace?s=20'
+SEL_HTML = ('<a class="p-sel" href="%s" target="_blank" rel="noopener">'
+            '<i class="p-sel-h p-sel-a"></i>%s<i class="p-sel-h p-sel-b"></i></a>') % (SEL_LINK.replace('&', '&amp;'), SEL_TEXT)
 TINY = [
     ['Blue Landscape Series, oil on linen, 2026', 'Courtesy of the artist and Gallery MPH', 'Page 30'],
     ['Perspective Blue ist, installation view', 'Void Company glass hall, ground floor', 'Photography permitted without flash'],
@@ -121,7 +126,7 @@ def build():
     css = []
 
     parts.append('<div class="p p-logo"><span class="p-logo-t">%s<br>%s</span><span class="p-dots"><i></i><i></i><i></i></span></div>' % LOGO)
-    parts.append('<div class="p p-intro"><h3>%s</h3>%s</div>' % (HEADING, ''.join('<p>%s</p>' % s for s in INTRO)))
+    parts.append('<div class="p p-intro"><h3>%s</h3>%s</div>' % (HEADING, ''.join('<p>%s</p>' % s.replace('__SEL__', SEL_HTML) for s in INTRO)))
     parts.append('<div class="p p-map">%s</div>' % make_map.build())
     parts.append('<div class="p p-date">%s<br>%s</div>' % DATE)
     parts.append('<div class="p p-hall">%s</div>' % HALL)
@@ -178,6 +183,14 @@ def build():
 .p-intro{text-align:right;}
 .p-intro h3{margin:0 0 8px;font-size:13.4px;line-height:16px;font-weight:600;letter-spacing:0;}
 .p-intro p{margin:0 0 11px;font-size:8.45px;line-height:11.3px;font-weight:400;letter-spacing:.027em;color:#222;}
+/* 아이폰 글 선택 모양: 연한 파랑 칠 + 양끝 세로 막대(시작은 위에 동그라미, 끝은 아래에 동그라미) */
+.p-sel{position:relative;display:inline;white-space:nowrap;color:inherit;text-decoration:none;background:rgba(71,144,221,.26);cursor:pointer;padding:.12em 0;}
+.p-sel-h{position:absolute;top:-.05em;bottom:-.05em;width:.13em;background:__BLUE__;border-radius:.07em;pointer-events:none;}
+.p-sel-a{left:-.07em;}
+.p-sel-b{right:-.07em;}
+.p-sel-h::after{content:"";position:absolute;left:50%;width:.56em;height:.56em;margin-left:-.28em;border-radius:50%;background:__BLUE__;}
+.p-sel-a::after{top:-.5em;}
+.p-sel-b::after{bottom:-.5em;}
 .p-map{overflow:hidden;background:#D3D3D3;}
 .p-map svg{display:block;width:100%;height:100%;}
 .p-date,.p-hall{font-size:21.5px;line-height:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;}
