@@ -212,7 +212,7 @@ def build():
     # 원 가운데 큰 별: 브금 켜면 하얀색, 끄면 검정 (poster.js)
     out.append('<path class="p-star" fill="#111111" d="%s"/>' % star(*stars[0]))
     # 가운데 파란 네모를 누르는 자리 (보이지 않음, 손가락으로 누르기 쉽게 조금 넉넉히)
-    out.append('<g class="p-bgm-hit" fill="#000" fill-opacity="0"><polygon points="%s"/><circle cx="%s" cy="%s" r="36"/></g>' % (pts(Z4), f(c4[0]), f(c4[1])))
+    out.append('<g class="p-bgm-hit" fill="#000" fill-opacity="0"><polygon points="%s"/></g>' % pts(Z4))   # 누르는 곳은 파란 네모 안만 (밖을 눌러도 켜지면 놀람)
     out.append('</svg>')
     return ''.join(out)
 
