@@ -136,7 +136,8 @@
   var FLOOR_W  = LINE_W; // 바닥 선 처음 굵기 = 떨어진 선 굵기 그대로
   var THIN_W   = .6;     // 바닥에 머무는 동안 더 얇아져서 달라붙어 있는 굵기(px)
   var WAVE_A = .022;     // 물결 높이(화면 짧은 변 기준)
-  var EDGE_MS = 3000;    // 원래 색이 차오르는 데 걸리는 시간: 처음엔 선 바로 뒤를 바짝 따라가다가 갈수록 느려짐(선보다 훨씬 천천히)
+  var EDGE_WAIT = 950;   // 선이 거의 다 올라갔을 때(약 0.95초) 원래 색이 차오르기 시작
+  var EDGE_MS = 3200;    // 원래 색이 아래부터 천천히 차오르는 시간 (천천히 출발 → 천천히 끝)
   var drip, pool, floor, pst, dropC, tint;
   function riseY(t, T4, H){                      // 선 위치 (예전 그대로: 천천히 출발 → 휙 → 살짝 늦춤)
     var q5 = Math.max(0, Math.min(1, (t - T4) / RISE_MS)), e5 = q5 < .5 ? 4 * q5 * q5 * q5 : 1 - Math.pow(-2 * q5 + 2, 3) / 2;
@@ -161,7 +162,7 @@
     tint.forEach(function(e){ e.style.clipPath = cp; e.style.webkitClipPath = cp; });
   }
   function edgeY(t, T4, H, W){                   // 물결 경계 가운데 높이: 빠르게 출발해 갈수록 느려짐, 선보다 앞서지는 않음(선 바로 뒤에 붙어 따라감)
-    var A = Math.min(W, H) * WAVE_A, q = Math.max(0, Math.min(1, (t - T4) / EDGE_MS)), e = 1 - Math.pow(1 - q, 2.4);
+    var A = Math.min(W, H) * WAVE_A, q = Math.max(0, Math.min(1, (t - T4 - EDGE_WAIT) / EDGE_MS)), e = .5 - .5 * Math.cos(Math.PI * q);
     var y = H + A - (H + 2 * A + LINE_W + 2) * e;
     return Math.max(y, riseY(t, T4, H) + LINE_W + A + 3);
   }
@@ -211,7 +212,7 @@
       tintAt(y + LINE_W, edgeY(t, T4, H, Wd), Wd, H, (t - T4) / 1000);
       floor.setAttribute('x', 0); floor.setAttribute('width', f(Wd)); floor.setAttribute('y', f(y)); floor.setAttribute('height', f(LINE_W));
       setClip(y + LINE_W);
-    } else if (t < T4 + EDGE_MS) {                  // 선은 다 올라감, 원래 색 경계만 마저 따라 올라옴
+    } else if (t < T4 + EDGE_WAIT + EDGE_MS) {                  // 선은 다 올라감, 원래 색 경계만 마저 따라 올라옴
       if (gDot.firstChild) { setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; while (gDot.firstChild) gDot.removeChild(gDot.firstChild); }
       tintAt(0, edgeY(t, T4, H, Wd), Wd, H, (t - T4) / 1000);
     } else {

@@ -225,7 +225,7 @@ def build():
 .pst-c{position:absolute;left:0;top:0;width:1200px;height:848px;transform-origin:0 0;font-family:__FONT__;color:#111;}
 .pst[data-l=m] .pst-c{width:506px;height:1092px;}
 .pst .p{position:absolute;margin:0;padding:0;}
-.p-logo{display:flex;align-items:center;gap:5px;color:#BDBDBD;font-weight:800;font-size:18.4px;line-height:15px;letter-spacing:.02em;}
+.p-logo{display:flex;align-items:center;gap:5px;color:#BDBDBD;font-weight:800;font-size:18.4px;line-height:17px;letter-spacing:.02em;}
 .p-logo-t{display:block;transform:scale(1.04,.84);transform-origin:left center;margin-right:3px;}   /* 굵게, 위아래로 눌러 가로로 납작하게, 자간 살짝 좁게 */
 .p-dots{display:flex;flex-direction:column;gap:2.9px;}
 .p-dots i{display:block;width:4.3px;height:4.3px;border-radius:50%;background:#BDBDBD;}

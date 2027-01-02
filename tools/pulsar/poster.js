@@ -5,23 +5,41 @@
 (function(){
   var wrap = document.querySelector('.pm-wrap'), pst = document.querySelector('.pst');
   if (!wrap || !pst) return;
-  /* 카톡·트위터 같은 앱 안 브라우저의 '글자 크기' 설정(75%·125% 등) 무시하고 늘 같은 크기로:
-     100px 글자 칸을 재서 글자만 커지거나 작아졌으면(TZ), 글자 크기를 직접 정한 요소마다 그만큼 되돌림 */
-  var TZ = 1;
-  (function(){
-    var pr = document.createElement('div');
-    pr.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;font-size:100px;width:1em;height:1px;';
-    document.body.appendChild(pr); var w = pr.getBoundingClientRect().width; pr.parentNode.removeChild(pr);
-    if (w > 0) TZ = w / 100;
-    if (Math.abs(TZ - 1) < .02) { TZ = 1; return; }
-    var all = [wrap].concat([].slice.call(wrap.querySelectorAll('*'))), fix = [];
-    all.forEach(function(e){
-      var c = parseFloat(getComputedStyle(e).fontSize), pc = e.parentElement ? parseFloat(getComputedStyle(e.parentElement).fontSize) : 0;
-      if (c && (e === wrap || Math.abs(c - pc) > .01)) fix.push([e, c]);
-    });
-    fix.forEach(function(f){ f[0].style.fontSize = (f[1] / TZ / TZ) + 'px'; });
-  })();
-  window.__TZ = TZ;
+  /* 카톡·트위터 같은 앱 안 브라우저의 '글자 크기'(75%·100%·125% 등)를 바꿔도 늘 100%일 때 모습 그대로:
+     안드로이드 앱 안 브라우저는 글자가 든 칸만 골라 글자를 키우거나 줄여서, 글자 든 재기용 칸(폭)과 캔버스로 잰 원래 폭을 비교해 배율(TZ)을 알아냄.
+     배율이 바뀌면(보는 중에 바꿔도) 글자 크기를 직접 정한 요소마다 원래 크기 ÷ 배율로 되돌리고 다시 배치. 그림(SVG) 속 글자는 안 바뀌어서 건드리지 않음 */
+  var TZ = 1, tzEls = null, tzProbe = null, tzRef = 0;
+  function tzMeasure(){
+    if (!tzProbe) {
+      tzProbe = document.createElement('div');
+      tzProbe.style.cssText = 'position:absolute;left:0;top:0;width:3000px;visibility:hidden;pointer-events:none;font:400 100px Arial,sans-serif;letter-spacing:0;';
+      tzProbe.innerHTML = '<span>Hamburgefonstiv gallery blue</span> Hamburgefonstiv gallery blue Hamburgefonstiv gallery blue';
+      wrap.appendChild(tzProbe);
+      try { var cx = document.createElement('canvas').getContext('2d'); cx.font = '400 100px Arial,sans-serif'; tzRef = cx.measureText('Hamburgefonstiv gallery blue').width; } catch (er) { tzRef = 0; }
+    }
+    var w = tzProbe.firstChild.getBoundingClientRect().width;
+    return tzRef > 0 && w > 0 ? w / tzRef : 1;
+  }
+  function tzApply(z){
+    if (!tzEls) {                                  // 처음 한 번: 글자 크기를 직접 정한 요소와 원래 크기 기록
+      var rep = parseFloat(getComputedStyle(tzProbe.firstChild).fontSize) / 100;   // 브라우저가 잰 값에 배율이 들어가 있는지
+      tzEls = [];
+      [wrap].concat([].slice.call(wrap.querySelectorAll('*'))).forEach(function(e){
+        if (e === tzProbe || tzProbe.contains(e) || (e.closest && e.closest('svg'))) return;
+        var c = parseFloat(getComputedStyle(e).fontSize), pc = e.parentElement ? parseFloat(getComputedStyle(e.parentElement).fontSize) : 0;
+        if (c && (e === wrap || Math.abs(c - pc) > .01)) tzEls.push([e, c / (rep > 1.01 || rep < .99 ? rep : 1), e.style.fontSize]);
+      });
+    }
+    tzEls.forEach(function(t){ t[0].style.fontSize = Math.abs(z - 1) < .01 ? t[2] : (t[1] / z) + 'px'; });
+    TZ = z;
+  }
+  (function(){ var z = tzMeasure(); if (Math.abs(z - 1) >= .02) tzApply(z); })();
+  setInterval(function(){                          // 보는 중에 글자 크기를 바꿔도 바로 따라 되돌림
+    var z = tzMeasure(); if (Math.abs(z - 1) < .02) z = 1;
+    if (Math.abs(z - TZ) < .02) return;
+    tzApply(z);
+    if (window.__pstLayout && pst.classList.contains('is-open')) lay();
+  }, 400);
   var cv = pst.querySelector('.pst-c'), sp = pst.querySelector('.pst-sp');
   // [덩어리, 얼마나 따라갈지(남는 폭 비율)]
   var MOVE = [['.p-logo', .1], ['.p-map', .1], ['.p-date', .6], ['.p-hall', .68], ['.p-l1', .6], ['.p-l2', .6],
@@ -275,7 +293,7 @@
     var k, gx, gy, tipx, tipy, curW = W, curH = H;
     function layoutBub(Wc, Hc){
       var Sc = Math.min(Wc, Hc), fs = Sc * (Hc > Wc ? .0184 : .016);   // 화면 짧은 변에 딱 비례 (화면 배율·앱 글자 크기 설정과 상관없이 늘 같은 비율). 폰은 사용자 크롬 화면에서 보던 크기(폭의 약 22%)
-      texts.forEach(function(tx){ tx.setAttribute('font-size', (fs / TZ).toFixed(2)); });
+      texts.forEach(function(tx){ tx.setAttribute('font-size', fs.toFixed(2)); });   // 그림(SVG) 속 글자는 앱 글자 크기 설정에 안 바뀜
       var tw = fs * 5.98;                                             // 'not open yet!' 폭 (프리텐다드 500 기준). 재지 않고 계산해서 앱 글자 크기 설정에 안 흔들림
       k = tw / 505; gx = Math.max(Math.min(Wc * .07, 430 * k), 16) - 138 * k; gy = Hc * .56 - 472 * k;   // 벽에서 띄우는 거리는 말풍선 크기에 맞춰 상한 (옆으로 아주 긴 화면에서도 벽 쪽에 붙게).   // 그림(1300×910 기준) 속 말풍선 왼쪽 끝 138, 가운데 높이 472
       function P(x, y){ return (gx + x * k).toFixed(1) + ' ' + (gy + y * k).toFixed(1); }
