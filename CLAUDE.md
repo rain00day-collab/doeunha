@@ -132,7 +132,7 @@ OC 페어 소개 페이지. 디자인 이름은 "Boutique".
 - "11.30.2026 1PM / GALLERY MPH / ART HALL" 그대로.
 - 표지판(Exit 네모·동그라미): 거의 그대로. 동그라미 글자는 Orb / Pablo / Vanth 중에서 골라 씀(OR·B·PA·VN). All trains → All works, Exit → View로 바꿈(글자가 잘리면 안 됨, 칸을 글자에 맞춤).
 - 표지판 칸들은 **안을 흰색으로 비우고 회색 선만**. 옆 다섯째 줄(아주 작은 영어 더미 글)은 **흰 바탕에 테두리 선도 없이** 글과 안쪽 세로줄만(회색 채움·회색 테두리 둘 다 싫어함). View 칸만 연회색(#A8A8A8) 바탕에 흰 글씨.
-- 소개글 속 "layers of pigment, held"는 아이폰 글 선택 모양(바탕 파랑 연하게 + 양끝 막대·동그라미, 삼성 모양 말고)으로 늘 선택된 것처럼 보이고, 누르면 https://x.com/orcuspace?s=20 새 창으로 열림(poster.py SEL_TEXT·SEL_LINK).
+- 소개글 속 "layers of pigment, held"는 아이폰 글 선택 모양(바탕 파랑 연하게 + 양끝 가는 막대·작은 동그라미, 삼성 모양 말고. 동그라미가 윗줄·아랫줄 글자를 가리면 안 됨 → 작게, 글자 뒤로)으로 늘 선택된 것처럼 보이고, 누르면 https://x.com/orcuspace?s=20 새 창으로 열림(poster.py SEL_TEXT·SEL_LINK).
 - "An Up-skilling future" 칸: 미술 전시 소개글을 예시 정도 양의 영어로 지어 넣기(파란 풍경화 위주, 섬세하고 무모할 만큼 순수한 심미안, 감각적, 보이드 컴퍼니 앞 투명 유리 건물 오시는 길 등).
 - 1~16 목록 → 13개만: 90482 Orcus / Pablo Paulus / Orb Space / Pijinweol/Soroeun / Heavyvi/Serenade / Buyer Chance / Strawberry weekend / Canvas Collection / (한 칸 띄고) Modern Design / Contemoporary BRB / Paid Off Abstract / Portrait Exhibition / Perspective Blue ist
 - 오른쪽 세로 파란 네모 숫자 56 → 30.

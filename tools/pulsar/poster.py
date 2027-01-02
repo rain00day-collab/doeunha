@@ -184,13 +184,14 @@ def build():
 .p-intro h3{margin:0 0 8px;font-size:13.4px;line-height:16px;font-weight:600;letter-spacing:0;}
 .p-intro p{margin:0 0 11px;font-size:8.45px;line-height:11.3px;font-weight:400;letter-spacing:.027em;color:#222;}
 /* 아이폰 글 선택 모양: 연한 파랑 칠 + 양끝 세로 막대(시작은 위에 동그라미, 끝은 아래에 동그라미) */
-.p-sel{position:relative;display:inline;white-space:nowrap;color:inherit;text-decoration:none;background:rgba(71,144,221,.26);cursor:pointer;padding:.12em 0;}
-.p-sel-h{position:absolute;top:-.05em;bottom:-.05em;width:.13em;background:__BLUE__;border-radius:.07em;pointer-events:none;}
+.p-sel{position:relative;display:inline;white-space:nowrap;color:inherit;text-decoration:none;background:rgba(71,144,221,.26);cursor:pointer;padding:.08em 0;}
+.p-intro p{position:relative;z-index:0;}
+.p-sel-h{position:absolute;z-index:-1;top:.02em;bottom:.02em;width:.11em;background:__BLUE__;border-radius:.07em;pointer-events:none;}
 .p-sel-a{left:-.07em;}
 .p-sel-b{right:-.07em;}
-.p-sel-h::after{content:"";position:absolute;left:50%;width:.56em;height:.56em;margin-left:-.28em;border-radius:50%;background:__BLUE__;}
-.p-sel-a::after{top:-.5em;}
-.p-sel-b::after{bottom:-.5em;}
+.p-sel-h::after{content:"";position:absolute;left:50%;width:.4em;height:.4em;margin-left:-.2em;border-radius:50%;background:__BLUE__;}
+.p-sel-a::after{top:-.32em;}
+.p-sel-b::after{bottom:-.32em;}
 .p-map{overflow:hidden;background:#D3D3D3;}
 .p-map svg{display:block;width:100%;height:100%;}
 .p-date,.p-hall{font-size:21.5px;line-height:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;}
