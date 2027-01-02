@@ -20,10 +20,10 @@ INTRO = [
 DATE = ('11.30.2026 1PM', 'GALLERY MPH')
 HALL = 'ART HALL'
 LIST1 = ['90482 Orcus', 'Pablo Paulus', 'Orb Space', 'Pijinweol/Soroeun', 'Heavyvi/Serenade', 'Buyer Chance', 'Strawberry weekend', 'Canvas Collection']
-LIST2 = ['Modern Design', 'Contemoporary BRB', 'Paid Off Abstract', 'Portrait Exhibition', 'Perspective Blue ist']
+LIST2 = ['Modern Design', 'Contemoporary BRB', 'Paid Off Abstract', 'Sunrise Serenade', 'Perspective Blue ist']
 TAB = '30'
 # 소개글 속 '선택된 것처럼' 보이는 글 (아이폰 글 선택 모양, 누르면 링크)
-BGM_SRC = 'https://raw.githubusercontent.com/rain00day-collab/doeunha/claude/oc-pair-intro-page-me3cjz/assets/serenade-inst.mp3'   # 지도 가운데 네모 누르면 나오는 브금
+BGM_SRC = 'https://raw.githubusercontent.com/rain00day-collab/doeunha/claude/oc-pair-intro-page-me3cjz/assets/sunrise-serenade.mp3'   # 지도 가운데 네모 누르면 나오는 브금
 VIEW_LINK = 'https://youtu.be/hGqYdubpcCM?si=8OkSQi_m4EgmZEFh'
 SEL_TEXT = 'layers of pigment,'
 SEL_LINK = 'https://x.com/orcuspace?s=20'
