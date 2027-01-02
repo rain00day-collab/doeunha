@@ -42,6 +42,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 .pm-wrap.is-white{background:#FFFFFF;}
 .pm-wrap.is-white .pm{visibility:hidden;}
 .pm-wrap.is-white .hit{pointer-events:none;}
+.pm-wrap.is-intro .hit{pointer-events:none;}
 /* 폰(터치 화면): 90도 돌린 그림 */
 @media (hover:none) and (pointer:coarse){
   .pm-d{display:none;}
@@ -135,6 +136,103 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
     if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||(e.target&&e.target.isContentEditable)) return;
     if(K[e.keyCode]) e.preventDefault();
   },o);
+})();
+/* ===== 들어오자마자: 파란 바탕에서 선들이 가운데(별 중심)에서 바깥으로 죽죽 그어지는 시작 모션 =====
+   모든 선이 동시에 출발하고, 끝나는 시간만 조금씩 다름. 제일 긴 오른쪽 가로선이 제일 늦게 완성됨.
+   CSS 애니메이션 없이 JS로만. 끝나면 원래 선으로 되돌려 놓음 */
+(function(){
+  var DUR_MIN = 1100, DUR_MAX = 1700;   // 선마다 그어지는 시간(이 사이에서 선마다 다르게)
+  var LAST_MS = 2100;                    // 제일 긴 오른쪽 가로선이 완성되는 시간
+  var wrap = document.querySelector('.pm-wrap');
+  if (!wrap) return;
+  var svgs = [].slice.call(document.querySelectorAll('svg.pm'));
+  var CX = 180.32, CY = 239.41;
+  var seed = 11; function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  var pieces = [], originals = [];
+  var NS = 'http://www.w3.org/2000/svg';
+  svgs.forEach(function(svg){
+    [].slice.call(svg.querySelectorAll('path.lw, path.tw')).forEach(function(p){
+      var d = p.getAttribute('d'), re = /M\s*(-?[\d.]+)[ ,](-?[\d.]+)\s*L\s*(-?[\d.]+)[ ,](-?[\d.]+)/g, m;
+      var frag = document.createDocumentFragment();
+      while ((m = re.exec(d))) {
+        var x1 = +m[1], y1 = +m[2], x2 = +m[3], y2 = +m[4];
+        var d1 = Math.hypot(x1 - CX, y1 - CY), d2 = Math.hypot(x2 - CX, y2 - CY);
+        if (d2 < d1) { var t; t = x1; x1 = x2; x2 = t; t = y1; y1 = y2; y2 = t; t = d1; d1 = d2; d2 = t; }
+        var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        var ang = Math.atan2(my - CY, mx - CX);
+        var e = document.createElementNS(NS, 'path');
+        e.setAttribute('d', 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2);
+        e.setAttribute('stroke-width', p.getAttribute('stroke-width'));
+        var len = Math.hypot(x2 - x1, y2 - y1);
+        e.setAttribute('stroke-dasharray', len + ' ' + (len + 1));
+        e.setAttribute('stroke-dashoffset', len);
+        frag.appendChild(e);
+        pieces.push({ e: e, a: d1, b: d2, len: len, ang: ang, center: d1 < 1 && len > 8 });
+      }
+      p.parentNode.insertBefore(frag, p);
+      p.style.display = 'none';
+      originals.push(p);
+    });
+  });
+  // 가운데에서 나가는 선들 = 방향 목록. 나머지 조각(끊긴 선·눈금)은 제일 가까운 방향에 붙임
+  var dirs = [];
+  function adiff(a, b){ var d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; }
+  pieces.forEach(function(pc){
+    if (!pc.center) return;
+    for (var i = 0; i < dirs.length; i++) if (adiff(dirs[i].ang, pc.ang) < .004) return;
+    dirs.push({ ang: pc.ang, far: 0 });
+  });
+  dirs.sort(function(a, b){ return a.ang - b.ang; });
+  dirs.forEach(function(r){ r.dur = DUR_MIN + (DUR_MAX - DUR_MIN) * rnd(); });
+  var right = null; dirs.forEach(function(r){ if (!right || adiff(r.ang, 0) < adiff(right.ang, 0)) right = r; });
+  if (right) right.dur = LAST_MS;                                       // 오른쪽 가로선이 제일 늦게
+  pieces.forEach(function(pc){
+    var best = dirs[0];
+    dirs.forEach(function(r){ if (adiff(r.ang, pc.ang) < adiff(best.ang, pc.ang)) best = r; });
+    pc.ray = best; best.far = Math.max(best.far, pc.b);
+  });
+  wrap.classList.add('is-intro');
+  // 화면에 보이는 네모(그림 좌표로 바꾼 네 꼭짓점)에서 각 선이 화면 밖으로 나가는 거리
+  function screenQuad(){
+    var v = svgs.filter(function(s){ return s.getBoundingClientRect().width > 0; })[0];
+    if (!v) return null;
+    var ctm = v.querySelector('path').getScreenCTM(); if (!ctm) return null;
+    var inv = ctm.inverse(), W = innerWidth, H = innerHeight;
+    return [[0, 0], [W, 0], [W, H], [0, H]].map(function(c){
+      var pt = v.createSVGPoint(); pt.x = c[0]; pt.y = c[1]; pt = pt.matrixTransform(inv); return [pt.x, pt.y];
+    });
+  }
+  function exitDist(q, ang){
+    if (!q) return 900;
+    var dx = Math.cos(ang), dy = Math.sin(ang), best = 0;
+    for (var i = 0; i < 4; i++) {
+      var p1 = q[i], p2 = q[(i + 1) % 4], ex = p2[0] - p1[0], ey = p2[1] - p1[1];
+      var den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue;
+      var t = ((p1[0] - CX) * ey - (p1[1] - CY) * ex) / den, u = ((p1[0] - CX) * dy - (p1[1] - CY) * dx) / den;
+      if (t > 0 && u >= 0 && u <= 1) best = Math.max(best, t);
+    }
+    return best + 6;
+  }
+  var Q = screenQuad();
+  dirs.forEach(function(r){ r.reach = Math.min(r.far, exitDist(Q, r.ang)); });
+  var t0 = performance.now();
+  function ease(p){ return 1 - Math.pow(1 - p, 2.4); }                  // 가운데서 빠르게 출발해 끝에서 살짝 느려짐
+  function step(now){
+    var t = now - t0, done = true;
+    for (var i = 0; i < pieces.length; i++) {
+      var pc = pieces[i], r = pc.ray, p = Math.min(1, t / r.dur);
+      if (p < 1) done = false;
+      var R = r.reach * ease(p);
+      var shown = Math.max(0, Math.min(pc.len, R - pc.a));
+      if (p >= 1) shown = pc.len;
+      pc.e.setAttribute('stroke-dashoffset', (pc.len - shown).toFixed(2));
+    }
+    if (!done) { requestAnimationFrame(step); return; }
+    pieces.forEach(function(pc){ pc.e.parentNode.removeChild(pc.e); });
+    originals.forEach(function(p){ p.style.display = ''; });
+    wrap.classList.remove('is-intro');
+  }
+  requestAnimationFrame(step);
 })();
 /* ===== 누르면 물감처럼 하얗게 번지고 → 파란 점 =====
    속도·크기는 여기 숫자만 바꾸면 돼 (ms = 1/1000초) */

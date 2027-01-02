@@ -86,6 +86,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
 .pm-wrap.is-white{background:#FFFFFF;}
 .pm-wrap.is-white .pm{visibility:hidden;}
 .pm-wrap.is-white .hit{pointer-events:none;}
+.pm-wrap.is-intro .hit{pointer-events:none;}
 /* 폰(터치 화면): 90도 돌린 그림 */
 @media (hover:none) and (pointer:coarse){
   .pm-d{display:none;}
@@ -117,11 +118,12 @@ __PHTML__
     if(K[e.keyCode]) e.preventDefault();
   },o);
 })();
+__INTRO__
 __FX__
 __PJS__
 </script>
 </body>
 </html>
-'''.replace('__FX__',open('fx.js').read().strip()).replace('__PJS__',open('poster.js').read().strip()).replace('__PCSS__',PCSS).replace('__PHTML__',PHTML).replace('__ART__',art).replace('__MV__',MVCSS)
+'''.replace('__INTRO__',open('intro.js').read().strip()).replace('__FX__',open('fx.js').read().strip()).replace('__PJS__',open('poster.js').read().strip()).replace('__PCSS__',PCSS).replace('__PHTML__',PHTML).replace('__ART__',art).replace('__MV__',MVCSS)
 open('../../dearinfo_page.html','w').write(html)
 print(len(html))
