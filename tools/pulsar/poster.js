@@ -144,7 +144,8 @@
     ringOn = true; ringT0 = performance.now(); requestAnimationFrame(ringStep);
   }
   /* 브금: 지도 가운데 파란 네모를 누르면 켜지고(별 하양) 다시 누르면 꺼짐(별 검정), 켜져 있는 동안 계속 반복 */
-  var BGM_VOL = .27;   // 기본 소리 크기 (0~1). 0.18·0.23은 작고 0.3은 크다고 함
+  var TOUCH = window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches;
+  var BGM_VOL = TOUCH ? .45 : .18;   // 기본 소리 크기 (0~1). 같은 폰 음량에서 스포티파이와 비교하면 PC는 0.27도 크고 폰은 0.27도 작다고 해서 따로 (PC 0.18, 폰 0.45)
   var bgmHit = pst.querySelector('.p-bgm-hit');
   if (bgm && bgmHit) {
     bgm.volume = BGM_VOL;
