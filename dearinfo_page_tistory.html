@@ -270,7 +270,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
   var ST_MS    = 200;    // 점이 아래로 늘어나는 시간
   var FALL_MS  = 230;    // 떨어지는 시간
   var SPL_MS   = 300;    // 바닥에 닿아 퍼지는 시간
-  var HOLD_MS  = 650;    // 바닥에 선으로 머무는 시간
+  var HOLD_MS  = 1000;   // 바닥에 선으로 머무는 시간
   var RISE_MS  = 1200;   // 선이 위로 올라가는 시간
   var LINE_W   = 1.4;    // 떨어지는 선 굵기(px)
   var FLOOR_W  = LINE_W; // 바닥 선 처음 굵기 = 떨어진 선 굵기 그대로
@@ -316,7 +316,7 @@ html,body{margin:0;padding:0;background:#4790DD;overflow:hidden;overscroll-behav
       var q3 = (t - T2) / SPL_MS;
       var lt = lineTop + (H - lineTop) * Math.pow(q3, 1.6);
       drip.setAttribute('d', 'M' + f(x - LINE_W / 2) + ' ' + f(lt) + 'H' + f(x + LINE_W / 2) + 'V' + f(H) + 'H' + f(x - LINE_W / 2) + 'Z');
-      pool.setAttribute('d', bell(x, H, 10 + 16 * q3, H * .075 * Math.sin(Math.PI * Math.min(1, q3 * 1.1))));
+      pool.setAttribute('d', '');                      // 고이는 종 모양(출렁 굵어짐)은 뺌
       var sq = Math.max(0, Math.min(1, (q3 - .12) / .7)), hl = Math.max(Wd, 10) * (1 - Math.pow(1 - sq, 3));
       var w3 = LINE_W + (FLOOR_W - LINE_W) * sq;
       floor.setAttribute('x', f(x - hl)); floor.setAttribute('width', f(hl * 2)); floor.setAttribute('y', f(H - w3)); floor.setAttribute('height', f(w3));
