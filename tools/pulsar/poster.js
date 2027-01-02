@@ -63,8 +63,22 @@
   /* 브금 나오는 동안엔 노래 박자에 맞춰 원이 한 줄씩만 나옴: 2박자마다 한 줄이 태어나서 다음 줄 전에 사라짐.
      매번 똑같은 시간·모양으로 일정하게(변화 없이). BEATS: 원이 나올 때(초), beats.py로 찾음 */
   var BEATS = __BEATS__, BEAT_LEN = 1.4, beatK = 0, beatVis = 0;   // BEATS = 원이 나올 때(2박자마다 + 끝부분 센 소리 자리), BEAT_LEN = 한 줄이 퍼지는 시간
+  // 노래 시간: 폰은 노래 위치(currentTime)가 띄엄띄엄(0.1~0.25초마다) 바뀌어서 그대로 쓰면 원이 늦게 나옴.
+  // 마지막으로 바뀐 순간부터 흐른 시간을 더해서 매끄럽게 따라감 (PC처럼)
+  var clkCt = -1, clkAt = 0, clkT = 0;
+  function songTime(){
+    var ct = bgm.currentTime, now = performance.now();
+    if (ct !== clkCt) {
+      var est = clkT + (now - clkAt) / 1000 * (bgm.playbackRate || 1);
+      // 노래 위치가 새로 바뀐 순간: 바뀐 값이 지금 추정보다 앞서거나 크게 어긋나면(처음·되감기) 그대로 맞춤
+      clkT = (clkCt < 0 || ct > est || est - ct > .35) ? ct : est; clkCt = ct; clkAt = now;
+      return clkT;
+    }
+    if (bgm.paused) return ct;
+    return Math.min(clkT + (now - clkAt) / 1000 * (bgm.playbackRate || 1), ct + .3);
+  }
   function beatRings(){
-    var t = bgm.currentTime;
+    var t = songTime();
     if (beatK >= BEATS.length || BEATS[beatK] > t) beatK = 0;             // 노래가 처음으로 돌아가면 다시 찾기
     while (beatK + 1 < BEATS.length && BEATS[beatK + 1] <= t) beatK++;
     for (var i = 1; i < rings.length; i++) rings[i].setAttribute('opacity', '0');
