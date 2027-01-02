@@ -49,9 +49,31 @@
     var mp = q('.p-map'), it = q('.p-intro');
     if (mp) mp.style.width = m ? '' : (571 + ex * MAP_GROW) + 'px';
     if (it) it.style.marginRight = m ? '' : (ex * (1 - .1 - MAP_GROW)) + 'px';   // 소개글은 오른쪽 기준이라 틀이 넓어진 만큼 되돌림
+    if (!m) {
+      // ART HALL 왼쪽 끝을 넷째 줄 표지판 왼쪽 검은 줄에 맞춤 (어떤 화면 폭에서도)
+      var hl = q('.p-hall'), s4 = q('.p-s4');
+      if (hl && s4) hl.style.marginLeft = (parseFloat(hl.style.marginLeft) || 0) + (s4.offsetLeft - hl.offsetLeft) + 'px';
+    }
+    if (!m) {
+      // 덩어리 묶음 전체(30 탭 빼고)가 어떤 화면 비율에서도 가운데: 맨 왼쪽·맨 오른쪽 여백을 똑같이 (블럭끼리 배치는 그대로)
+      var GRP = ['.p-logo', '.p-map', '.p-intro', '.p-date', '.p-hall', '.p-l1', '.p-l2', '.p-s1', '.p-s2', '.p-s3', '.p-s4', '.p-t1'], L = 1e9, R = -1e9;
+      GRP.forEach(function(sl){ var e4 = q(sl); if (!e4 || !e4.offsetWidth) return; L = Math.min(L, e4.offsetLeft); R = Math.max(R, e4.offsetLeft + e4.offsetWidth); });
+      var shift = L < R ? ((cw - R) - L) / 2 : 0;
+      if (shift) GRP.forEach(function(sl){
+        var e5 = q(sl); if (!e5) return;
+        if (sl === '.p-intro') e5.style.marginRight = (parseFloat(e5.style.marginRight) || 0) - shift + 'px';
+        else e5.style.marginLeft = (parseFloat(e5.style.marginLeft) || 0) + shift + 'px';
+      });
+    }
     cv.style.transform = 'scale(' + s + ')';
     cv.style.left = ((W - cw * s) / 2) + 'px';
-    cv.style.top = (m ? 0 : (H - ch * s) / 2) + 'px';
+    var vsh = 0;
+    if (!m) {   // 위아래도 덩어리 묶음 전체가 가운데 (맨 위·맨 아래 여백 똑같이)
+      var Tt = 1e9, Bb = -1e9;
+      ['.p-logo', '.p-map', '.p-intro', '.p-date', '.p-hall', '.p-l1', '.p-l2', '.p-s1', '.p-s2', '.p-s3', '.p-s4', '.p-t1'].forEach(function(sl){ var e6 = q(sl); if (!e6 || !e6.offsetHeight) return; Tt = Math.min(Tt, e6.offsetTop); Bb = Math.max(Bb, e6.offsetTop + e6.offsetHeight); });
+      if (Tt < Bb) vsh = ((ch - Bb) - Tt) / 2;
+    }
+    cv.style.top = (m ? 0 : (H - ch * s) / 2 + vsh * s) + 'px';
     sp.style.height = H + 'px';
     pst.classList.toggle('is-scroll', false);
   }
@@ -136,7 +158,7 @@
      ① 포스터가 화면 위로 완전히 올라가 흰 바탕만 남음 → 잠깐 쉼 → ② 파란 종이가 한 장 팔랑… 또 한 장 팔랑… 팔랑팔랑 우르르 쌓여 화면을 다 덮음
      → 잠깐 쉼 → ③ 쿠당탕 흔들림(가장자리로 흰색이 비침) → ④ 옆에서 흰 말풍선 → ⑤ 파란 바탕이 말풍선째 위로 걷히며 포스터로 돌아옴
      종이 모양·자리는 매번 같음(SEED). 크기·위치는 화면 짧은 변 기준 비율 */
-  var OOPS = { UP_MS0: 1100, WAIT1: 900, GAPS: [2100, 700, 420, 300], GAP_K: .8, GAP_MIN: 40, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 1.9, SECOND_K: 1.5,
+  var OOPS = { UP_MS0: 1100, WAIT1: 900, GAPS: [2100, 700, 420, 300], GAP_K: .8, GAP_MIN: 40, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 2.2, FIRST_SW: 2100, SECOND_K: 1.5,
                WAIT2: 700, SHAKE_MS: 650, WAIT3: 1300, BUB_MS: 340, HOLD_MS: 1400, IN_MS: 220, UP_MS: 1200, SEED: 7,
                TEXT: ['Sorry,', 'not open yet!'] };
   var SVGNS = 'http://www.w3.org/2000/svg', BLUE_P = '#4790DD';
@@ -202,9 +224,11 @@
       var g = Math.min(1, i / 24), top = p.__c[1] + p.__h * .9 + S * .06;
       p.__fall = top;
       p.__dur = (OOPS.FALL0 + (OOPS.FALL1 - OOPS.FALL0) * Math.pow(g, .7)) * (.75 + .25 * Math.min(1.4, top / H)) * (i === 0 ? OOPS.FIRST_K : i === 1 ? OOPS.SECOND_K : 1);
-      p.__sw = p.__dur / 1400 * (.9 + R() * .2);                          // 지그재그 왕복 횟수: 모든 종이 같은 느린 박자(왕복 약 1.6초). 빠르면 탱글탱글해 보임
+      p.__sw = p.__dur / (i === 0 ? OOPS.FIRST_SW : 1400) * (.9 + R() * .2);   // 첫 장은 좌우로 넓은 만큼 한 번 왕복도 느리게                          // 지그재그 왕복 횟수: 모든 종이 같은 느린 박자(왕복 약 1.6초). 빠르면 탱글탱글해 보임
       p.__amp = S * (i === 0 ? .21 : .13) * (.85 + R() * .3);   // 첫 장은 좌우로 더 넓게                                // 좌우로 크게 (처음 종이도 다른 종이와 똑같이)
       p.__ph = R(); p.__dir = R() < .5 ? -1 : 1;
+      p.__ox = 0;
+      if (i === 0 && H > W) { p.__ox = W / 2 - p.__c[0] + p.__dir * p.__amp; }   // 폰: 첫 장은 좌우 흔들림 한가운데가 화면 가운데 (왼쪽에 치우치면 밖으로 나갔다 옴)
       tLand = Math.max(tLand, t + p.__dur);
       var gp = i < OOPS.GAPS.length ? OOPS.GAPS[i] : Math.max(OOPS.GAP_MIN, OOPS.GAPS[OOPS.GAPS.length - 1] * Math.pow(OOPS.GAP_K, i - OOPS.GAPS.length + 1));
       t += gp;
@@ -232,7 +256,7 @@
       texts.forEach(function(tx){ tx.setAttribute('font-size', fs.toFixed(1)); });
       var tw = 0; texts.forEach(function(tx){ try { tw = Math.max(tw, tx.getComputedTextLength()); } catch (er) {} });
       if (!tw) tw = fs * 6.4;
-      k = tw / 505; gx = Math.max(Wc * .07, 16) - 138 * k; gy = Hc * .56 - 472 * k;   // 그림(1300×910 기준) 속 말풍선 왼쪽 끝 138, 가운데 높이 472
+      k = tw / 505; gx = Math.max(Math.min(Wc * .07, 430 * k), 16) - 138 * k; gy = Hc * .56 - 472 * k;   // 벽에서 띄우는 거리는 말풍선 크기에 맞춰 상한 (옆으로 아주 긴 화면에서도 벽 쪽에 붙게).   // 그림(1300×910 기준) 속 말풍선 왼쪽 끝 138, 가운데 높이 472
       function P(x, y){ return (gx + x * k).toFixed(1) + ' ' + (gy + y * k).toFixed(1); }
       bpath.setAttribute('d', BUB_D.map(function(s){ var o = s[0]; for (var n = 1; n < s.length; n += 2) o += (n > 1 ? ' ' : '') + P(s[n], s[n + 1]); return o; }).join(' ') + 'Z');
       bpath.setAttribute('stroke-width', (4.2 * k).toFixed(2));
@@ -255,21 +279,21 @@
       for (var i = 0; i < papers.length; i++) {
         var p = papers[i], q = (tt - p.__t) / p.__dur;
         if (q <= 0) { p.setAttribute('opacity', 0); continue; }
-        if (q >= 1) { if (!p.__done) { p.setAttribute('opacity', 1); p.removeAttribute('transform'); p.__done = 1; } continue; }
+        if (q >= 1) { if (!p.__done) { p.setAttribute('opacity', 1); if (p.__ox) p.setAttribute('transform', 'translate(' + p.__ox.toFixed(1) + ' 0)'); else p.removeAttribute('transform'); p.__done = 1; } continue; }
         var f = flutter(p, q), c = p.__c;
         p.setAttribute('opacity', Math.min(1, q / .12).toFixed(3));
-        p.setAttribute('transform', 'translate(' + (c[0] + f.x).toFixed(1) + ' ' + (c[1] + f.y).toFixed(1) + ') rotate(' + f.r.toFixed(2) + ') translate(' + (-c[0]) + ' ' + (-c[1]) + ')');
+        p.setAttribute('transform', 'translate(' + (c[0] + p.__ox + f.x).toFixed(1) + ' ' + (c[1] + f.y).toFixed(1) + ') rotate(' + f.r.toFixed(2) + ') translate(' + (-c[0]) + ' ' + (-c[1]) + ')');
       }
       if (tt >= T_FILL && !window.__oopsNoFill) fill.setAttribute('opacity', 1);   // 다 덮인 뒤라 바뀌는 게 안 보임(틈새 혹시 남을까 봐)
       // 쿠당탕: 파란 층이 상하좌우로 툭툭 흔들리다 잦아듦 (가장자리로 흰 바탕이 비침)
       if (tt >= T_SHAKE && tt < T_SHAKE + OOPS.SHAKE_MS) {
         // 우당탕: 탁탁 끊기는 흔들림(정해진 순서의 툭툭 위치 사이를 빠르게 오감). 출렁이는 관성(젤리 느낌) 없음
-        var u = (tt - T_SHAKE) / OOPS.SHAKE_MS, A = S * .012 * (u < .75 ? 1 : (1 - u) / .25);
+        var u = (tt - T_SHAKE) / OOPS.SHAKE_MS, A = Math.min(curW, curH) * .012 * (u < .75 ? 1 : (1 - u) / .25);   // 지금 화면 크기 기준 (도중에 창 바꿔도 흔들림이 잘리거나 작아지지 않게)
         var JX = [0, .9, -.7, .5, -1, .8, -.4, .7, -.6, .3, 0], JY = [0, -.4, .6, -.8, .3, -.5, .9, -.2, .4, -.6, 0];
         var fk = u * (JX.length - 1), k0 = Math.floor(fk), fr = fk - k0, sm = fr * fr * (3 - 2 * fr), k1 = Math.min(JX.length - 1, k0 + 1);
         var sx = JX[k0] + (JX[k1] - JX[k0]) * sm, sy = JY[k0] + (JY[k1] - JY[k0]) * sm;
-        shake.setAttribute('transform', 'translate(' + (A * sx).toFixed(1) + ' ' + (A * .35 * Math.max(1, H / W) * sy).toFixed(1) + ')');   // 폰은 화면이 세로로 길어서 상하를 그만큼 키워야 보임
-      } else shake.removeAttribute('transform');
+        svg.style.transform = 'translate(' + (A * sx).toFixed(1) + 'px,' + (A * .55 * Math.max(1, curH / curW) * sy).toFixed(1) + 'px)';   // 파란 화면 한 장을 통째로 흔들어서 가장자리로 흰 바탕이 비침   // 폰은 화면이 세로로 길어서 상하를 그만큼 키워야 보임
+      } else if (svg.style.transform) svg.style.transform = '';
       // 말풍선: 꼬리 쪽에서 쑥 부풀어 나와 살짝 넘쳤다가 말랑하게 자리 잡음
       if (tt >= T_BUB) {
         // 화면 왼쪽 아래 밖에서 대각선으로 스르륵 들어와 멈춤 → 끝날 땐 같은 대각선으로 쏙 들어감

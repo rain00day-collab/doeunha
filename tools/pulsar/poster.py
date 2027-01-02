@@ -27,8 +27,30 @@ BGM_SRC = 'https://raw.githubusercontent.com/rain00day-collab/doeunha/claude/oc-
 VIEW_LINK = 'https://youtu.be/hGqYdubpcCM?si=8OkSQi_m4EgmZEFh'
 SEL_TEXT = 'layers of pigment,'
 SEL_LINK = 'https://x.com/orcuspace?s=20'
-SEL_HTML = ('<a class="p-sel" href="%s" target="_blank" rel="noopener">'
-            '<i class="p-sel-h p-sel-a"></i>%s<i class="p-sel-h p-sel-b"></i></a>') % (SEL_LINK.replace('&', '&amp;'), SEL_TEXT)
+
+
+def sel_svg(s, ls=.027, font='fonts/Pretendard-Regular.woff2'):
+    # 선택 글자를 선 모양(path)으로: 글자로 두면 작아질 때 브라우저가 글자 자리를 다시 맞추며 블록 안에서 찔끔 올라감
+    # 크기는 em 단위라 소개글 글자 크기를 그대로 따라감 (자간 .027em도 똑같이)
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+    import os
+    ft = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), font))
+    gs, cmap, U = ft.getGlyphSet(), ft.getBestCmap(), ft['head'].unitsPerEm
+    asc, desc = ft['hhea'].ascent, -ft['hhea'].descent
+    pen, cx = SVGPathPen(gs, lambda v: '%g' % round(v, 1)), 0
+    for ch in s:
+        g = cmap[ord(ch)]
+        gs[g].draw(TransformPen(pen, (1, 0, 0, -1, cx, asc)))
+        cx += ft['hmtx'][g][0] + ls * U
+    W, H = cx, asc + desc
+    return ('<svg class="p-sel-t" viewBox="0 0 %g %g" style="width:%.4fem;height:%.4fem;vertical-align:%.4fem" aria-hidden="true">'
+            '<path fill="currentColor" d="%s"/></svg>') % (W, H, W / U, H / U, -desc / U, pen.getCommands())
+
+
+SEL_HTML = ('<a class="p-sel" href="%s" target="_blank" rel="noopener" aria-label="%s">'
+            '<i class="p-sel-h p-sel-a"></i>%s<i class="p-sel-h p-sel-b"></i></a>') % (SEL_LINK.replace('&', '&amp;'), SEL_TEXT, sel_svg(SEL_TEXT))
 TINY = [
     ['Blue Landscape Series, oil on linen, 2026', 'Courtesy of the artist and Gallery MPH', 'Page 30'],
     ['Perspective Blue ist, installation view', 'Void Company glass hall, ground floor', 'Photography permitted without flash'],
@@ -137,9 +159,9 @@ def tiny_col(L):
 
 # ---------------- 위치 (PC / 폰) ----------------
 # 표지판: 왼쪽 x, 아래 끝 y
-SIGN_X_D = [768, 851, 934, 1012]
+SIGN_X_D = [778, 856, 934, 1012]   # 표지판 줄 사이 간격 똑같이 78 (3·4 사이에 맞춤)
 SIGN_BOTTOM_D = 775
-SIGN_X_M = [138, 222, 300, 378]
+SIGN_X_M = [144, 222, 300, 378]   # 폰도 줄 사이 78로 똑같이
 SIGN_BOTTOM_M = 1062
 
 
@@ -211,6 +233,7 @@ def build():
 /* 아이폰 글 선택 모양: 연한 파랑 칠 + 양끝 세로 막대(시작은 위에 동그라미, 끝은 아래에 동그라미) */
 .p-sel{position:relative;display:inline;white-space:nowrap;color:inherit;text-decoration:none;background:rgba(71,144,221,.26);cursor:pointer;padding:.08em 0;}
 .p-intro p{position:relative;z-index:0;}
+.p-sel-t{display:inline-block;overflow:visible;}
 .p-sel-h{position:absolute;z-index:-1;top:.02em;bottom:.02em;width:.11em;background:__BLUE__;border-radius:.07em;pointer-events:none;}
 .p-sel-a{left:-.07em;}
 .p-sel-b{right:-.07em;}
