@@ -414,6 +414,8 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
     if (H !== revH) { rev.style.height = H + 'px'; revLine.style.top = H + 'px'; revH = H; }
     rev.style.transform = 'translate3d(0,' + (y - H).toFixed(2) + 'px,0)';
   }
+  var RISE_SLOW = .4;                     // 처음 40% 시간 동안만 천천히 출발, 그 뒤로는 같은 속도(끝에서 늦추지 않음)
+  function riseEase(q){ var a = RISE_SLOW, k = 1 / (1 - 2 * a / 3); return q < a ? k * q * q * q / (3 * a * a) : k * (q - 2 * a / 3); }
   function setClip(y){ var v = 'inset(' + Math.max(0, y).toFixed(1) + 'px 0 0 0)'; pst.style.clipPath = v; pst.style.webkitClipPath = v; }
   function openPoster(){
     if (state !== 'rest') return;
@@ -443,8 +445,8 @@ html,body,.pm-wrap,.pm-wrap *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
       drip.setAttribute('d', ''); pool.setAttribute('d', '');
       floor.setAttribute('width', 0);
       if (!rev) { makeRev(); moveRev(H, H); setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; }   /* 흰 화면 동안 포스터를 덮개 밑에 미리 그려둠 */
-    } else if (t < T5) {                               // 아래 밖에서 선이 관성처럼 출발 → 휙 → 위에서 살짝 늦춤
-      var q5 = (t - T4) / RISE_MS, e5 = q5 < .5 ? 4 * q5 * q5 * q5 : 1 - Math.pow(-2 * q5 + 2, 3) / 2;
+    } else if (t < T5) {                               // 아래 밖에서 선이 천천히 출발 → 그 뒤 같은 속도로 쭉 올라감
+      var q5 = (t - T4) / RISE_MS, e5 = riseEase(q5);   /* 시작만 천천히, 그 뒤로는 같은 속도로 끝까지. 완전 같은 속도는 RISE_SLOW = 0 (예전 천천히 출발→휙→늦춤: q5 < .5 ? 4*q5*q5*q5 : 1 - Math.pow(-2*q5 + 2, 3) / 2) */
       var y = H - (H + LINE_W + 2) * e5;
       if (!rev) { makeRev(); setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; }
       moveRev(y, H);
