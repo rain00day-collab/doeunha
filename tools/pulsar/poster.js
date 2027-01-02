@@ -68,10 +68,10 @@
     cv.style.transform = 'scale(' + s + ')';
     cv.style.left = ((W - cw * s) / 2) + 'px';
     var vsh = 0;
-    if (!m) {   // 위아래도 덩어리 묶음 전체가 가운데 (맨 위·맨 아래 여백 똑같이)
+    if (!m) {   // 위아래도 덩어리 묶음 전체가 가운데 (눈으로 보기에)
       var Tt = 1e9, Bb = -1e9;
       ['.p-logo', '.p-map', '.p-intro', '.p-date', '.p-hall', '.p-l1', '.p-l2', '.p-s1', '.p-s2', '.p-s3', '.p-s4', '.p-t1'].forEach(function(sl){ var e6 = q(sl); if (!e6 || !e6.offsetHeight) return; Tt = Math.min(Tt, e6.offsetTop); Bb = Math.max(Bb, e6.offsetTop + e6.offsetHeight); });
-      if (Tt < Bb) vsh = ((ch - Bb) - Tt) / 2;
+      if (Tt < Bb) vsh = ((ch - Bb) + Tt) * .42 - Tt;   // 위쪽은 글 위주라 더 비어 보여서, 눈으로 가운데로 보이게 살짝 위로 (위 여백 : 아래 여백 = 42 : 58)
     }
     cv.style.top = (m ? 0 : (H - ch * s) / 2 + vsh * s) + 'px';
     sp.style.height = H + 'px';
@@ -158,7 +158,7 @@
      ① 포스터가 화면 위로 완전히 올라가 흰 바탕만 남음 → 잠깐 쉼 → ② 파란 종이가 한 장 팔랑… 또 한 장 팔랑… 팔랑팔랑 우르르 쌓여 화면을 다 덮음
      → 잠깐 쉼 → ③ 쿠당탕 흔들림(가장자리로 흰색이 비침) → ④ 옆에서 흰 말풍선 → ⑤ 파란 바탕이 말풍선째 위로 걷히며 포스터로 돌아옴
      종이 모양·자리는 매번 같음(SEED). 크기·위치는 화면 짧은 변 기준 비율 */
-  var OOPS = { UP_MS0: 1100, WAIT1: 900, GAPS: [2100, 700, 420, 300], GAP_K: .8, GAP_MIN: 40, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 2.2, FIRST_SW: 2100, SECOND_K: 1.5,
+  var OOPS = { UP_MS0: 1100, WAIT1: 900, GAPS: [2100, 700, 420, 300], GAP_K: .8, GAP_MIN: 40, N: 42, FALL0: 1600, FALL1: 700, FIRST_K: 2.2, FIRST_SW: 2100, SECOND_K: 1.85, SECOND_SW: 1750,
                WAIT2: 700, SHAKE_MS: 650, WAIT3: 1300, BUB_MS: 340, HOLD_MS: 1400, IN_MS: 220, UP_MS: 1200, SEED: 7,
                TEXT: ['Sorry,', 'not open yet!'] };
   var SVGNS = 'http://www.w3.org/2000/svg', BLUE_P = '#4790DD';
@@ -224,7 +224,7 @@
       var g = Math.min(1, i / 24), top = p.__c[1] + p.__h * .9 + S * .06;
       p.__fall = top;
       p.__dur = (OOPS.FALL0 + (OOPS.FALL1 - OOPS.FALL0) * Math.pow(g, .7)) * (.75 + .25 * Math.min(1.4, top / H)) * (i === 0 ? OOPS.FIRST_K : i === 1 ? OOPS.SECOND_K : 1);
-      p.__sw = p.__dur / (i === 0 ? OOPS.FIRST_SW : 1400) * (.9 + R() * .2);   // 첫 장은 좌우로 넓은 만큼 한 번 왕복도 느리게                          // 지그재그 왕복 횟수: 모든 종이 같은 느린 박자(왕복 약 1.6초). 빠르면 탱글탱글해 보임
+      p.__sw = p.__dur / (i === 0 ? OOPS.FIRST_SW : i === 1 ? OOPS.SECOND_SW : 1400) * (.9 + R() * .2);   // 첫 장은 좌우로 넓은 만큼 한 번 왕복도 느리게                          // 지그재그 왕복 횟수: 모든 종이 같은 느린 박자(왕복 약 1.6초). 빠르면 탱글탱글해 보임
       p.__amp = S * (i === 0 ? .21 : .13) * (.85 + R() * .3);   // 첫 장은 좌우로 더 넓게                                // 좌우로 크게 (처음 종이도 다른 종이와 똑같이)
       p.__ph = R(); p.__dir = R() < .5 ? -1 : 1;
       p.__ox = 0;

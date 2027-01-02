@@ -114,7 +114,7 @@ def strip(cells):
             g.append('<circle cx="%s" cy="%s" r="17.5" fill="%s"/>' % (f(x + w / 2), f(cy), SIGN_BLUE))
             g.append('<text x="%s" y="%s" font-size="%d" font-weight="700" fill="#fff" text-anchor="middle" font-family="%s">%s</text>' % (f(x + w / 2), f(cy + fs * .36), fs, SFONT, val))
         elif kind == 'text':
-            if val == 'All works':   # 누르면 작아지는 글자라 선 모양으로 (글자면 작아질 때 떨림)
+            if val == WORKS_TXT:   # 누르면 작아지는 글자라 선 모양으로 (글자면 작아질 때 떨림)
                 g.append('<svg x="%d" y="%d" width="%d" height="%d"><path class="p-works-t" fill="#111" d="%s"/></svg>' % (x, y0, w, T, text_path(val, 22, 4, 30)))
             else:
                 g.append('<svg x="%d" y="%d" width="%d" height="%d"><text x="4" y="30" font-size="22" font-weight="700" fill="#111" font-family="%s">%s</text></svg>' % (x, y0, w, T, SFONT, val))
@@ -127,8 +127,9 @@ def strip(cells):
     return svg, W, L
 
 
+WORKS_TXT = 'Preview it'   # 첫째 줄 표지판 글자 (예전 All works)
 SIGNS = [
-    [('arrow', 'l', T), ('text', 'All works', 106)],
+    [('arrow', 'l', T), ('text', WORKS_TXT, 113)],   # 칸 길이는 글자에 맞춤 (둘째 줄보다는 짧게)
     [('arrow', 'l', T), ('arrow', 'r', T), ('exit', 'View', 90)],
     [('arrow', 'ul', T), ('text2', ('Downtown', '& Kyrksjön'), 112), ('blank', '', T), ('circle', '1', T), ('circle', '1', T), ('circle', '3', T)],
     [('arrow', 'u', T), ('circle', 'OR', T), ('circle', 'B', T), ('circle', 'PA', T), ('circle', 'VN', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '2', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '6', T)],
