@@ -658,7 +658,7 @@ html body{line-height:normal !important;}
     ringOn = true; ringT0 = performance.now(); requestAnimationFrame(ringStep);
   }
   /* 브금: 지도 가운데 파란 네모를 누르면 켜지고(별 하양) 다시 누르면 꺼짐(별 검정), 켜져 있는 동안 계속 반복 */
-  var BGM_VOL = .18;   // 기본 소리 크기 (0~1)
+  var BGM_VOL = .23;   // 기본 소리 크기 (0~1). 0.18은 살짝 작고 0.3은 크다고 함
   var bgmHit = pst.querySelector('.p-bgm-hit');
   if (bgm && bgmHit) {
     bgm.volume = BGM_VOL;
