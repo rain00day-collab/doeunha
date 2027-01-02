@@ -86,7 +86,7 @@ SIGNS = [
 
 
 def tiny_col(L):
-    """표지판 옆 다섯째 줄: 흰 네모 두 장(회색 선만)(위 짧은 것, 아래 긴 것) 안에 아주 작은 영어 글
+    """표지판 옆 다섯째 줄: 흰 네모 두 장(테두리 없음, 글과 안쪽 세로줄만)(위 짧은 것, 아래 긴 것) 안에 아주 작은 영어 글
     L = 4번째 표지판 길이(세로). 아래 끝을 표지판과 맞춤"""
     Wc = 22
     up_h = 3 * T                      # 위 종이: 표지판 맨 위 세 칸 높이
@@ -98,7 +98,7 @@ def tiny_col(L):
         return '<g transform="translate(%s %s) rotate(-90)"><text font-size="3.9" fill="#7E7E7E" font-family="%s">%s</text></g>' % (f(x), f(y), SFONT, t)
     g = []
     for y, h in ((0, up_h), (lo_y, lo_h)):
-        g.append('<rect x=".4" y="%s" width="%s" height="%s" fill="#FFFFFF" stroke="#B3B3B3" stroke-width=".8"/>' % (f(y + .4), f(Wc - .8), f(h - .8)))
+        g.append('<rect x="0" y="%s" width="%d" height="%s" fill="#FFFFFF"/>' % (f(y), Wc, f(h)))
         g.append('<path d="M%d %sV%s" stroke="#5A5A5A" stroke-width=".7"/>' % (Wc - 6, f(y + 5), f(y + h - 5)))
     g.append(block(5, up_h - 8, TINY[0]))
     g.append(block(5, lo_y + lo_h * .42, TINY[1]))
