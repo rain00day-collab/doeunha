@@ -23,8 +23,10 @@ LIST1 = ['90482 Orcus', 'Pablo Paulus', 'Orb Space', 'Pijinweol/Soroeun', 'Heavy
 LIST2 = ['Modern Design', 'Contemoporary BRB', 'Paid Off Abstract', 'Portrait Exhibition', 'Perspective Blue ist']
 TAB = '30'
 TINY = [
-    ['Blue Landscape Series, oil on linen, 2026', 'Courtesy of the artist and Gallery MPH', 'On view through 12.31.2026, free entry'],
+    ['Blue Landscape Series, oil on linen, 2026', 'Courtesy of the artist and Gallery MPH', 'Page 30'],
     ['Perspective Blue ist, installation view', 'Void Company glass hall, ground floor', 'Photography permitted without flash'],
+    ['Orb Space, works on paper', 'Pablo Paulus, selected drawings'],
+    ['Gallery MPH Art Hall', 'Seoul, 2026'],
 ]
 
 
@@ -55,7 +57,7 @@ def strip(cells):
         cy = y0 + T / 2
         if kind == 'exit':
             g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#707070"/>' % (x, y0, w, T))
-            g.append('<text x="%s" y="%s" font-size="33" font-weight="700" fill="#E6E6E6" font-family="%s">Exit</text>' % (f(x + 4), f(y0 + 35), SFONT))
+            g.append('<text x="%s" y="%s" font-size="33" font-weight="700" fill="#E6E6E6" font-family="%s">%s</text>' % (f(x + 5), f(y0 + 35), SFONT, val))
         else:
             g.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#DADADA" stroke="#B3B3B3" stroke-width=".8"/>' % (x, y0, w, T))
         if kind == 'arrow':
@@ -76,16 +78,33 @@ def strip(cells):
 
 
 SIGNS = [
-    [('arrow', 'l', T), ('text', 'All trains', 52)],
-    [('arrow', 'l', T), ('arrow', 'r', T), ('exit', '', 78)],
+    [('arrow', 'l', T), ('text', 'All works', 106)],
+    [('arrow', 'l', T), ('arrow', 'r', T), ('exit', 'View', 90)],
     [('arrow', 'ul', T), ('text2', ('Downtown', '& Brooklyn'), 112), ('blank', '', T), ('circle', '1', T), ('circle', '2', T), ('circle', '3', T)],
     [('arrow', 'u', T), ('circle', 'OR', T), ('circle', 'B', T), ('circle', 'PA', T), ('circle', 'VN', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '2', T), ('blank', '', T), ('arrow', 'r', T), ('circle', '2', T)],
 ]
 
 
-def tiny(lines, h):
-    t = ''.join('<tspan x="0" dy="%s">%s</tspan>' % ('0' if i == 0 else '5.2', s) for i, s in enumerate(lines))
-    return '<svg viewBox="0 0 16 %d" width="16" height="%d" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(3 %d) rotate(-90)"><text y="1" font-size="4.3" fill="#8A8A8A" font-family="%s">%s</text></g><path d="M14.5 0V%d" stroke="#9A9A9A" stroke-width=".6"/></svg>' % (h, h, h, SFONT, t, h)
+def tiny_col(L):
+    """표지판 옆 다섯째 줄: 연회색 네모 두 장(테두리 없음)(위 짧은 것, 아래 긴 것) 안에 아주 작은 영어 글
+    L = 4번째 표지판 길이(세로). 아래 끝을 표지판과 맞춤"""
+    Wc = 22
+    up_h = 3 * T                      # 위 종이: 표지판 맨 위 세 칸 높이
+    gap = 8
+    lo_y = up_h + gap
+    lo_h = L - lo_y
+    def block(x, y, lines):           # 아래에서 위로 읽히게 돌린 작은 글 묶음
+        t = ''.join('<tspan x="0" dy="%s">%s</tspan>' % ('0' if i == 0 else '4.8', s_) for i, s_ in enumerate(lines))
+        return '<g transform="translate(%s %s) rotate(-90)"><text font-size="3.9" fill="#7E7E7E" font-family="%s">%s</text></g>' % (f(x), f(y), SFONT, t)
+    g = []
+    for y, h in ((0, up_h), (lo_y, lo_h)):
+        g.append('<rect x="0" y="%s" width="%d" height="%s" fill="#DADADA"/>' % (f(y), Wc, f(h)))
+        g.append('<path d="M%d %sV%s" stroke="#5A5A5A" stroke-width=".7"/>' % (Wc - 6, f(y + 5), f(y + h - 5)))
+    g.append(block(5, up_h - 8, TINY[0]))
+    g.append(block(5, lo_y + lo_h * .42, TINY[1]))
+    g.append(block(5, lo_y + lo_h * .66, TINY[2]))
+    g.append(block(5, L - 8, TINY[3]))
+    return '<svg viewBox="0 0 %d %d" width="%d" height="%d" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">%s</svg>' % (Wc, L, Wc, L, ''.join(g))
 
 
 # ---------------- 위치 (PC / 폰) ----------------
@@ -112,8 +131,7 @@ def build():
     parts.append('<div class="p p-tab"><span>%s</span></div>' % TAB)
     for i, (svg, w, L) in enumerate(signs):
         parts.append('<div class="p p-s p-s%d">%s</div>' % (i + 1, svg))
-    parts.append('<div class="p p-tiny p-t1">%s</div>' % tiny(TINY[0], 112))
-    parts.append('<div class="p p-tiny p-t2">%s</div>' % tiny(TINY[1], 150))
+    parts.append('<div class="p p-tiny p-t1">%s</div>' % tiny_col(signs[3][2]))
 
     # PC
     D = '.pst[data-l=d] '
@@ -128,8 +146,7 @@ def build():
     for i, (svg, w, L) in enumerate(signs):
         css.append(D + '.p-s%d{left:%dpx;top:%dpx;}' % (i + 1, SIGN_X_D[i], SIGN_BOTTOM_D - L))
     top4 = SIGN_BOTTOM_D - signs[3][2]
-    css.append(D + '.p-t1{left:1068px;top:%dpx;}' % (top4 + 4))
-    css.append(D + '.p-t2{left:1068px;top:%dpx;}' % (top4 + 180))
+    css.append(D + '.p-t1{left:1070px;top:%dpx;}' % top4)
     # 폰
     M = '.pst[data-l=m] '
     css.append(M + '.p-map{left:45px;top:26px;width:416px;height:340px;}')
@@ -138,13 +155,12 @@ def build():
     css.append(M + '.p-tab{left:45px;top:492px;}')
     css.append(M + '.p-l1{left:45px;top:628px;}')
     css.append(M + '.p-l2{left:45px;top:745px;}')
-    css.append(M + '.p-date{left:44px;top:842px;}')
-    css.append(M + '.p-hall{left:44px;top:892px;}')
+    css.append(M + '.p-date{left:44px;top:826px;}')
+    css.append(M + '.p-hall{left:44px;top:876px;}')
     for i, (svg, w, L) in enumerate(signs):
         css.append(M + '.p-s%d{left:%dpx;top:%dpx;}' % (i + 1, SIGN_X_M[i], SIGN_BOTTOM_M - L))
     top4m = SIGN_BOTTOM_M - signs[3][2]
-    css.append(M + '.p-t1{left:436px;top:%dpx;}' % (top4m + 4))
-    css.append(M + '.p-t2{left:436px;top:%dpx;}' % (top4m + 180))
+    css.append(M + '.p-t1{left:436px;top:%dpx;}' % top4m)
 
     base = '''
 /* ===== 포스터 (파란 점 누르면 아래에서 위로 드러남) ===== */
@@ -165,10 +181,10 @@ def build():
 .p-map{overflow:hidden;background:#D3D3D3;}
 .p-map svg{display:block;width:100%;height:100%;}
 .p-date,.p-hall{font-size:21.5px;line-height:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;}
-.p-list{list-style:none;font-size:10.6px;line-height:11.1px;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
-.p-list b{font-weight:500;color:#9C9C9C;}
+.p-list{list-style:none;font-size:9.4px;line-height:10.6px;font-weight:300;letter-spacing:.04em;color:#C4C4C4;white-space:nowrap;}
+.p-list b{font-weight:400;color:#A8A8A8;}
 .p-tab{width:17px;height:70px;background:__BLUE__;display:flex;align-items:center;justify-content:center;}
-.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.1em;}
+.p-tab span{display:block;transform:rotate(90deg);color:#fff;font-size:9px;font-weight:600;letter-spacing:.42em;padding-left:.42em;}
 .pst[data-l=m] .p-tab{width:14px;height:68px;}
 .p-s > svg,.p-tiny > svg{display:block;overflow:visible;}
 '''.replace('__FONT__', FONT).replace('__BLUE__', BLUE)

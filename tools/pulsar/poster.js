@@ -1,20 +1,59 @@
-/* ===== 포스터: 화면 크기에 맞게 통째로 늘리고 줄이기 =====
-   가로 화면 → PC 틀(1200x848)을 화면 안에 꽉 차게, 세로 화면 → 폰 틀(506x1092)을 폭에 맞추고 남으면 위아래로 밀어서 봄 */
+/* ===== 포스터: 화면 크기에 맞게 늘리고 줄이기 =====
+   세로 화면 → 폰 틀(506 폭)을 폭에 맞추고, 높이는 화면에 맞게 덩어리 사이를 줄여서 스크롤 없이 한 화면에
+   가로 화면 → PC 틀(높이 848)을 화면 높이에 맞추고, 화면이 옆으로 길면 남는 폭을 덩어리들 사이에 나눠서 벌려 놓음
+   (왼쪽 덩어리는 살짝, 지도는 넓어지고, 오른쪽 덩어리·30 탭은 오른쪽으로 따라감) */
 (function(){
   var wrap = document.querySelector('.pm-wrap'), pst = document.querySelector('.pst');
   if (!wrap || !pst) return;
   var cv = pst.querySelector('.pst-c'), sp = pst.querySelector('.pst-sp');
+  // [덩어리, 얼마나 따라갈지(남는 폭 비율)]
+  var MOVE = [['.p-logo', .1], ['.p-map', .1], ['.p-date', .6], ['.p-hall', .68], ['.p-l1', .6], ['.p-l2', .6],
+              ['.p-s1', .6], ['.p-s2', .6], ['.p-s3', .6], ['.p-s4', .6], ['.p-t1', .6], ['.p-tab', 1]];
+  var MAP_GROW = .3;
+  // 폰: 화면 하나에 스크롤 없이 들어가게. 화면이 짧으면 틀 높이를 줄이고(최소 M_MIN), 줄인 만큼 덩어리들을 위로 당김
+  var M_H = 1092, M_MIN = 860;
+  var MOVE_M = [['.p-logo', .4], ['.p-intro', .4], ['.p-tab', .4], ['.p-l1', .65], ['.p-l2', .65], ['.p-date', .75], ['.p-hall', .75],
+                ['.p-s1', 1], ['.p-s2', 1], ['.p-s3', 1], ['.p-s4', 1], ['.p-t1', 1]];            // 지도가 넓어지는 비율 (소개글 오른쪽 끝도 지도 따라감)
+  function q(s){ return cv.querySelector(s); }
   function lay(){
     var W = wrap.clientWidth, H = wrap.clientHeight;
     var m = W < H;
     pst.setAttribute('data-l', m ? 'm' : 'd');
-    var cw = m ? 506 : 1200, ch = m ? 1092 : 848;
-    var s = m ? W / cw : Math.min(W / cw, H / ch);
+    var ch = m ? M_H : 848, s, cw, ex = 0, sh = 0, pad = 0;
+    if (m) {
+      cw = 506; s = W / cw;
+      ch = H / s;
+      if (ch < M_MIN) { ch = M_MIN; s = H / ch; }          // 아주 짧은 화면은 통째로 줄임(양옆 여백)
+      if (ch > M_H) { pad = (ch - M_H) / 2; sh = 0; }       // 긴 화면은 가운데
+      else sh = M_H - ch;
+    }
+    else {
+      s = Math.min(W / 1200, H / ch);
+      cw = Math.max(1200, Math.min(W / s, ch * 2.6));   // 아주 긴 화면은 가운데에 두고 양옆 여백
+      ex = cw - 1200;
+    }
+    cv.style.width = cw + 'px';
+    cv.style.height = ch + 'px';
+    for (var k = 0; k < MOVE_M.length; k++) { var e2 = q(MOVE_M[k][0]); if (e2) e2.style.marginTop = m ? (pad - sh * MOVE_M[k][1]) + 'px' : ''; }
+    // 폰이 짧을수록 표지판 묶음을 오른쪽 아래 기준으로 살짝 줄임(소개글·날짜와 안 겹치게)
+    var sf = m ? 1 - .27 * Math.min(1, sh / (M_H - M_MIN)) : 1, ax = 461, ay = 1062 - sh + pad;
+    ['.p-s1', '.p-s2', '.p-s3', '.p-s4', '.p-t1'].forEach(function(sel){
+      var e3 = q(sel); if (!e3) return;
+      if (sf === 1) { e3.style.transform = ''; return; }
+      e3.style.transform = ''; e3.style.transformOrigin = '0 0';
+      var x0 = e3.offsetLeft, y0 = e3.offsetTop;
+      e3.style.transform = 'translate(' + ((ax + (x0 - ax) * sf) - x0) + 'px,' + ((ay + (y0 - ay) * sf) - y0) + 'px) scale(' + sf + ')';
+    });
+    var mp0 = q('.p-map'); if (mp0) { mp0.style.height = m ? (340 - sh * .4) + 'px' : ''; mp0.style.marginTop = m ? pad + 'px' : ''; }
+    for (var i = 0; i < MOVE.length; i++) { var e = q(MOVE[i][0]); if (e) e.style.marginLeft = m ? '' : (ex * MOVE[i][1]) + 'px'; }
+    var mp = q('.p-map'), it = q('.p-intro');
+    if (mp) mp.style.width = m ? '' : (571 + ex * MAP_GROW) + 'px';
+    if (it) it.style.marginRight = m ? '' : (ex * (1 - .1 - MAP_GROW)) + 'px';   // 소개글은 오른쪽 기준이라 틀이 넓어진 만큼 되돌림
     cv.style.transform = 'scale(' + s + ')';
     cv.style.left = ((W - cw * s) / 2) + 'px';
     cv.style.top = (m ? 0 : (H - ch * s) / 2) + 'px';
-    sp.style.height = (m ? Math.max(H, ch * s) : H) + 'px';
-    pst.classList.toggle('is-scroll', m && ch * s > H + 1);
+    sp.style.height = H + 'px';
+    pst.classList.toggle('is-scroll', false);
   }
   window.__pstLayout = lay;
   window.addEventListener('resize', lay);

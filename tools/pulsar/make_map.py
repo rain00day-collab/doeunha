@@ -172,10 +172,22 @@ def build():
         out.append('<path d="%s" stroke="#F0F0F0" stroke-width="%s" fill="none" stroke-linejoin="round"/>' % (d, f(w)))
 
     # ---- 파란 구역 · 잇는 선 · 퍼지는 원 ----
-    Z1 = [(128, -8), (222, -8), (232, 30), (196, 62), (142, 56), (118, 24)]          # 왼쪽 위 큰 구역
-    Z2 = [(312, 128), (352, 124), (366, 146), (350, 170), (314, 168)]                # 가운데 위
-    Z3 = [(512, 252), (580, 228), (548, 292)]                                        # 오른쪽 세모
-    Z4 = [(318, 372), (372, 352), (404, 420), (352, 448), (330, 436)]                # 원이 퍼지는 곳
+    # 구역은 지도 길 구조를 따라 칠함: 그 동네 작은 길 격자의 블록(칸)을 골라 길 안쪽만 채움
+    def block(ri, px, py, nu=1, nv=1):
+        poly, ang, su, sv, mw, kind = regions[ri]
+        if kind == 'row':
+            sv = sv * 2
+        a_ = math.radians(ang); ca_, sa_ = math.cos(a_), math.sin(a_)
+        u = px * ca_ + py * sa_; v = -px * sa_ + py * ca_     # 점 → 격자 좌표
+        i = math.floor(u / su); j = math.floor(v / sv)
+        h = mw / 2 + .4
+        u0, u1 = i * su + h, (i + nu) * su - h
+        v0, v1 = j * sv + h, (j + nv) * sv - h
+        return [(uu * ca_ - vv * sa_, uu * sa_ + vv * ca_) for uu, vv in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
+    Z1 = block(0, 150, 20, 2, 2)      # 왼쪽 위 큰 구역 (블록 2x2)
+    Z2 = block(3, 330, 150, 1, 1)     # 가운데 위
+    Z3 = block(3, 540, 262, 2, 1)     # 오른쪽
+    Z4 = block(2, 312, 372, 2, 2)     # 원이 퍼지는 곳
     def cen(z):
         return (sum(p[0] for p in z) / len(z), sum(p[1] for p in z) / len(z))
     c1, c2, c3, c4 = cen(Z1), cen(Z2), cen(Z3), cen(Z4)
@@ -195,7 +207,7 @@ def build():
             rr = r if k % 2 == 0 else r * .4
             p.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
         return 'M' + 'L'.join('%s %s' % (f(x), f(y)) for x, y in p) + 'Z'
-    stars = [(58, 214, 11), (146, 128, 11), (214, 196, 11), (286, 62, 11), (428, 40, 11), (92, 330, 10), (356, 402, 14)]
+    stars = [(c4[0], c4[1], 14), (92, 250, 10), (470, 64, 10)]   # 별은 세 개만 (원 가운데 + 두 곳)
     out.append('<path fill="#111111" d="%s"/>' % ''.join(star(*s) for s in stars))
     out.append('</svg>')
     return ''.join(out)

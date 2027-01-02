@@ -114,8 +114,8 @@
   var ST_MS    = 200;    // 점이 아래로 늘어나는 시간
   var FALL_MS  = 230;    // 떨어지는 시간
   var SPL_MS   = 300;    // 바닥에 닿아 퍼지는 시간
-  var HOLD_MS  = 320;    // 바닥에 선으로 머무는 시간
-  var RISE_MS  = 700;    // 선이 위로 올라가는 시간
+  var HOLD_MS  = 650;    // 바닥에 선으로 머무는 시간
+  var RISE_MS  = 1200;   // 선이 위로 올라가는 시간
   var LINE_W   = 1.4;    // 선 굵기(px)
   var drip, pool, floor, pst, dropC;
   function teardrop(x, yTop, yBot, r){   // 위는 둥글고 아래로 가늘어지는 물감 줄기
