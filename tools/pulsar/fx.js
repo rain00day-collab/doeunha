@@ -131,7 +131,7 @@
   var GAP_MS   = 850;    // 점이 화면 밖으로 나간 뒤 선이 올라오기 전 흰 화면 시간
   var SPL_MS   = 300;    // 바닥에 닿아 퍼지는 시간
   var HOLD_MS  = 1000;   // 바닥에 선으로 머무는 시간
-  var RISE_MS  = 1200;   // 선이 위로 올라가는 시간
+  var RISE_MS  = 800;    // 선이 위로 올라가는 시간 (예전 1.2초 곡선의 앞 절반 0.6초 + 가장 빠를 때 속도로 0.2초)
   var LINE_W   = 1.4;    // 떨어지는 선 굵기(px)
   var FLOOR_W  = LINE_W; // 바닥 선 처음 굵기 = 떨어진 선 굵기 그대로
   var THIN_W   = .6;     // 바닥에 머무는 동안 더 얇아져서 달라붙어 있는 굵기(px)
@@ -161,8 +161,8 @@
     if (H !== revH) { rev.style.height = H + 'px'; revLine.style.top = H + 'px'; revH = H; }
     rev.style.transform = 'translate3d(0,' + (y - H).toFixed(2) + 'px,0)';
   }
-  var RISE_SLOW = .4;                     // 처음 40% 시간 동안만 천천히 출발, 그 뒤로는 같은 속도(끝에서 늦추지 않음)
-  function riseEase(q){ var a = RISE_SLOW, k = 1 / (1 - 2 * a / 3); return q < a ? k * q * q * q / (3 * a * a) : k * (q - 2 * a / 3); }
+  var RISE_SLOW = 600;                    // 처음 0.6초는 예전과 똑같이 천천히 출발해 점점 빨라짐(절반까지), 그 뒤로는 예전 가장 빠를 때 속도 그대로 끝까지(끝에서 늦추지 않음)
+  function riseEase(q){ var t = q * RISE_MS, a = RISE_SLOW; return t < a ? .5 * Math.pow(t / a, 3) : Math.min(1, .5 + 1.5 * (t - a) / a); }
   function setClip(y){ var v = 'inset(' + Math.max(0, y).toFixed(1) + 'px 0 0 0)'; pst.style.clipPath = v; pst.style.webkitClipPath = v; }
   function openPoster(){
     if (state !== 'rest') return;
@@ -193,7 +193,7 @@
       floor.setAttribute('width', 0);
       if (!rev) { makeRev(); moveRev(H, H); setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; }   /* 흰 화면 동안 포스터를 덮개 밑에 미리 그려둠 */
     } else if (t < T5) {                               // 아래 밖에서 선이 천천히 출발 → 그 뒤 같은 속도로 쭉 올라감
-      var q5 = (t - T4) / RISE_MS, e5 = riseEase(q5);   /* 시작만 천천히, 그 뒤로는 같은 속도로 끝까지. 완전 같은 속도는 RISE_SLOW = 0 (예전 천천히 출발→휙→늦춤: q5 < .5 ? 4*q5*q5*q5 : 1 - Math.pow(-2*q5 + 2, 3) / 2) */
+      var q5 = (t - T4) / RISE_MS, e5 = riseEase(q5);   /* 시작만 천천히, 그 뒤로는 같은 속도로 끝까지. (예전 천천히 출발→휙→늦춤: q5 < .5 ? 4*q5*q5*q5 : 1 - Math.pow(-2*q5 + 2, 3) / 2) */
       var y = H - (H + LINE_W + 2) * e5;
       if (!rev) { makeRev(); setClip(0); pst.style.clipPath = ''; pst.style.webkitClipPath = ''; }
       moveRev(y, H);
