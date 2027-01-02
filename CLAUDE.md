@@ -137,4 +137,4 @@ OC 페어 소개 페이지. 디자인 이름은 "Boutique".
 - "An Up-skilling future" 칸: 미술 전시 소개글을 예시 정도 양의 영어로 지어 넣기(파란 풍경화 위주, 섬세하고 무모할 만큼 순수한 심미안, 감각적, 보이드 컴퍼니 앞 투명 유리 건물 오시는 길 등).
 - 1~16 목록 → 13개만: 90482 Orcus / Pablo Paulus / Orb Space / Pijinweol/Soroeun / Heavyvi/Serenade / Buyer Chance / Strawberry weekend / Canvas Collection / (한 칸 띄고) Modern Design / Contemoporary BRB / Paid Off Abstract / Portrait Exhibition / Perspective Blue ist
 - 오른쪽 세로 파란 네모 숫자 56 → 30.
-- 지도 원: 큰 별 가운데서 세 줄이 0.17초씩 늦게 출발하고 끝은 다 같이(간격이 비슷해진 채로 같이 사라짐)(RING_DELAY, 같이 나오면 너무 동시라고 함) **처음엔 거의 붙어서 퍼지다가 시간이 갈수록 줄 사이 간격이 벌어지며**(끝 반지름 210/164/118, 제일 작은 원도 일찍 멈추지 않고 끝까지 퍼짐. 90은 막혀 보인다고 함) 사라짐(2.6초), 잠깐 쉬고 다시(poster.js `RING_*`). 완전 동시·처음부터 넓은 간격·똑같은 간격·1~2~3 늘어짐 다 싫어함.
+- 지도 원: 큰 별 가운데서 세 줄이 0.3초씩 늦게 출발(RING_DELAY)하고 끝은 다 같이. **중간엔 간격이 넓었다가, 끝날 땐 서로 가까워진(좁아진) 상태로** 같이 흐려지며 사라짐(끝 반지름 210/196/182, 2.6초), 잠깐 쉬고 다시(poster.js `RING_*`). 완전 동시·처음부터 넓은 간격·끝에 넓은 간격 다 싫어함.
