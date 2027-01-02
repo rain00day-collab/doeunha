@@ -131,7 +131,7 @@ OC 페어 소개 페이지. 디자인 이름은 "Boutique".
 - 지도: 예시만큼 자세한 면·선. 네 군데를 파랗게 칠해서 선으로 잇고, 한 곳에서 원이 퍼지는 모양. **파란 구역은 길 격자의 블록(길 안쪽)에 딱 맞게** 칠함(제멋대로 삐져나온 모양 싫어함). 별 ✶는 **세 개만**(많으면 싫어함).
 - "11.30.2026 1PM / GALLERY MPH / ART HALL" 그대로.
 - 표지판(Exit 네모·동그라미): 거의 그대로. 동그라미 글자는 Orb / Pablo / Vanth 중에서 골라 씀(OR·B·PA·VN). All trains → All works, Exit → View로 바꿈(글자가 잘리면 안 됨, 칸을 글자에 맞춤).
-- 표지판 옆 다섯째 줄(아주 작은 영어): **테두리 없는 연회색(#DADADA) 네모** 두 장(위 짧은 것·아래 긴 것) 안에 미술 전시 더미 글. 안쪽이 흰색이거나 테두리가 있으면 싫어함.
+- 표지판 칸들과 옆 다섯째 줄 네모(아주 작은 영어 더미 글)는 전부 **안을 흰색으로 비우고 회색 선만**(회색으로 채우지 않기로 최종 결정). View 칸만 진회색 강조.
 - "An Up-skilling future" 칸: 미술 전시 소개글을 예시 정도 양의 영어로 지어 넣기(파란 풍경화 위주, 섬세하고 무모할 만큼 순수한 심미안, 감각적, 보이드 컴퍼니 앞 투명 유리 건물 오시는 길 등).
 - 1~16 목록 → 13개만: 90482 Orcus / Pablo Paulus / Orb Space / Pijinweol/Soroeun / Heavyvi/Serenade / Buyer Chance / Strawberry weekend / Canvas Collection / (한 칸 띄고) Modern Design / Contemoporary BRB / Paid Off Abstract / Portrait Exhibition / Perspective Blue ist
 - 오른쪽 세로 파란 네모 숫자 56 → 30.
